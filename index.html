@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Học Tiếng Trung" />
   <meta name="theme-color" content="#ffffff" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23c81e1e'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif'>中</text></svg>" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23c81e1e'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif'>中</text></svg>" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23c81e1e'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif'>中</text></svg>" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23c81e1e'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif'>中</text></svg>" />
   <style>
     :root {
       --bg: #f5f6fa;
@@ -121,7 +121,7 @@
       gap: 8px;
     }
 
-    textarea, input[type="text"], input[type="password"], input[type="url"] {
+    textarea, input[type="text"], input[type="password"], input[type="url"], select {
       width: 100%;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -133,12 +133,18 @@
       outline: none;
     }
 
-    textarea:focus, input:focus {
+    textarea:focus, input:focus, select:focus {
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(200, 30, 30, 0.1);
     }
 
     textarea { resize: vertical; min-height: 120px; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
 
     .btn-row {
       display: flex;
@@ -209,9 +215,19 @@
 
     .zh-line {
       font-size: 21px;
-      line-height: 1.9;
+      line-height: 1.85;
       letter-spacing: 0.02em;
       color: #111827;
+      word-break: break-word;
+    }
+
+    .pinyin-line {
+      margin-top: 3px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--primary);
+      opacity: 0.9;
+      font-weight: 500;
       word-break: break-word;
     }
 
@@ -249,7 +265,7 @@
       align-items: center;
       justify-content: flex-end;
       gap: 6px;
-      margin-top: 4px;
+      margin-top: 6px;
     }
 
     .icon-btn {
@@ -560,7 +576,7 @@
           <span>Dán đoạn văn tiếng Trung</span>
           <button class="btn-outline btn-sm" id="btnToggleHistory">Lịch sử bài đọc</button>
         </div>
-        <textarea id="inputChinese" placeholder="Dán đoạn văn tiếng Trung dài vào đây... App sẽ tự chia đoạn để Gemini dịch mượt, bóc ngữ pháp và tách từ để bạn chạm xem nghĩa ngay."></textarea>
+        <textarea id="inputChinese" placeholder="Dán đoạn văn tiếng Trung dài vào đây... App sẽ tự chia đoạn để Gemini dịch mượt, gắn Pinyin từng câu, bóc ngữ pháp và tách từ để bạn chạm xem nghĩa ngay."></textarea>
         <div class="btn-row">
           <button class="btn-primary" id="btnAnalyze" style="flex:1;">Phân tích bằng Gemini</button>
           <button class="btn-secondary" id="btnClearInput">Xóa</button>
@@ -595,10 +611,15 @@
       <!-- Kết quả phân tích -->
       <div id="analysisSection" style="display:none;">
         <div class="card" style="padding:12px 16px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-            <label style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600; cursor:pointer;">
-              <input type="checkbox" id="chkBilingual" checked /> Hiện dịch từng câu
-            </label>
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+            <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+              <label style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600; cursor:pointer;">
+                <input type="checkbox" id="chkPinyin" checked /> Hiện Pinyin
+              </label>
+              <label style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600; cursor:pointer;">
+                <input type="checkbox" id="chkBilingual" checked /> Hiện dịch từng câu
+              </label>
+            </div>
             <div style="display:flex; gap:6px;">
               <button class="btn-outline btn-sm" id="btnSaveReading">Lưu bài đọc</button>
             </div>
@@ -681,11 +702,33 @@
         <div id="vocabBankList"></div>
       </div>
 
+      <!-- CÀI ĐẶT GIỌNG ĐỌC -->
+      <div class="card">
+        <div class="card-title">
+          <span>Giọng đọc tiếng Trung</span>
+          <button class="btn-outline btn-sm" id="btnReloadVoices">Tải lại giọng</button>
+        </div>
+        <div class="field-group">
+          <label for="cfgVoice">Chọn giọng đọc (ưu tiên giọng có dấu ★ hoặc Natural / Enhanced / Google)</label>
+          <select id="cfgVoice"></select>
+        </div>
+        <div class="field-group">
+          <label for="cfgRate">Tốc độ đọc: <strong id="rateValue">0.88x</strong></label>
+          <input type="range" id="cfgRate" min="0.55" max="1.25" step="0.05" value="0.88" />
+        </div>
+        <div class="btn-row">
+          <button class="btn-blue btn-sm" id="btnTestVoice">🔊 Nghe thử giọng này</button>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin:10px 0 0;">
+          Mẹo có giọng hay nhất: trên <b>iPhone/iPad</b>, vào <i>Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Trung</i> rồi tải bản <b>Nâng cao (Enhanced)</b> hoặc <b>Cao cấp (Premium)</b> (như Tingting). Trên <b>laptop</b>, mở bằng trình duyệt <b>Microsoft Edge</b> sẽ có sẵn giọng <i>Xiaoxiao / Yunxi Online (Natural)</i> rất tự nhiên.
+        </p>
+      </div>
+
       <div class="card">
         <div class="card-title">Kết nối Google Apps Script</div>
         <div class="field-group">
           <label for="cfgUrl">Đường link cầu nối (kết thúc bằng /exec)</label>
-          <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+          <input type="url" id="cfgUrl" placeholder="[https://script.google.com/macros/s/.../exec](https://script.google.com/macros/s/.../exec)" />
         </div>
         <div class="field-group">
           <label for="cfgPin">Mã PIN cá nhân (APP_PIN đã cài ở Bước 3)</label>
@@ -766,12 +809,18 @@
       PIN: 'zh_app_pin',
       VOCAB: 'zh_app_vocab',
       CURRENT: 'zh_app_current_analysis',
-      READINGS: 'zh_app_readings'
+      READINGS: 'zh_app_readings',
+      VOICE: 'zh_app_voice_uri',
+      RATE: 'zh_app_voice_rate',
+      SHOW_PINYIN: 'zh_app_show_pinyin'
     };
 
     const state = {
       url: localStorage.getItem(LS_KEYS.URL) || '',
       pin: localStorage.getItem(LS_KEYS.PIN) || '',
+      voiceURI: localStorage.getItem(LS_KEYS.VOICE) || '',
+      rate: Number(localStorage.getItem(LS_KEYS.RATE)) || 0.88,
+      showPinyin: localStorage.getItem(LS_KEYS.SHOW_PINYIN) !== 'false',
       vocab: safeJsonParse(localStorage.getItem(LS_KEYS.VOCAB), []),
       readings: safeJsonParse(localStorage.getItem(LS_KEYS.READINGS), []),
       currentAnalysis: safeJsonParse(localStorage.getItem(LS_KEYS.CURRENT), null),
@@ -779,7 +828,6 @@
       savedSet: new Set(),
       activeSheetData: null,
       vocabFilter: 'all',
-      // Trạng thái Anki
       ankiQueue: [],
       ankiFlipped: false,
       ankiDoneCount: 0,
@@ -791,7 +839,7 @@
       : null;
 
     // =========================================================
-    // TIỆN ÍCH CHUNG
+    // TIỆN ÍCH CHUNG & BỘ CHỌN GIỌNG ĐỌC THÔNG MINH (HƯỚNG 1)
     // =========================================================
     function safeJsonParse(str, fallback) {
       try { return str ? JSON.parse(str) : fallback; } catch { return fallback; }
@@ -823,6 +871,84 @@
       toastTimer = setTimeout(() => el.classList.remove('show'), duration);
     }
 
+    function scoreVoice(v) {
+      const name = String(v.name || '').toLowerCase();
+      const lang = String(v.lang || '').toLowerCase().replace('_', '-');
+      let score = 0;
+
+      // Ưu tiên tiếng Trung phổ thông (zh-CN) cho văn bản giản thể
+      if (lang === 'zh-cn' || lang.startsWith('zh-hans') || lang.startsWith('cmn-hans')) score += 25;
+      else if (lang === 'zh-tw' || lang.startsWith('zh-hant')) score += 12;
+      else if (lang.startsWith('zh')) score += 5;
+
+      // Ưu tiên mạnh các giọng chất lượng cao (Natural / Premium / Enhanced / Google)
+      if (name.includes('natural') || name.includes('neural')) score += 110;
+      if (name.includes('online')) score += 20;
+      if (name.includes('premium')) score += 100;
+      if (name.includes('enhanced') || name.includes('nâng cao') || name.includes('cao cấp')) score += 90;
+      if (name.includes('google')) score += 80;
+      if (name.includes('siri')) score += 60;
+
+      // Các tên giọng phổ thông quen thuộc nghe tự nhiên
+      if (/(xiaoxiao|yunxi|xiaoyi|yunjian|tingting|ting-ting|lili|meijia|sinji)/i.test(name)) {
+        score += 35;
+      }
+
+      // Hạ điểm các giọng nén đời cũ nghe giống robot
+      if (/(compact|espeak|eloquence|novelty|robot)/i.test(name)) {
+        score -= 60;
+      }
+
+      return score;
+    }
+
+    function getChineseVoices() {
+      if (!('speechSynthesis' in window)) return [];
+      const all = window.speechSynthesis.getVoices() || [];
+      const zh = all.filter(v => {
+        const lang = String(v.lang || '').toLowerCase();
+        const name = String(v.name || '').toLowerCase();
+        return lang.startsWith('zh') || lang.startsWith('cmn') || name.includes('chinese') || name.includes('mandarin') || name.includes('普通话');
+      });
+      return zh.sort((a, b) => scoreVoice(b) - scoreVoice(a));
+    }
+
+    function populateVoiceSelect() {
+      const select = document.getElementById('cfgVoice');
+      if (!select) return;
+      const voices = getChineseVoices();
+      const currentVal = state.voiceURI || '';
+
+      let html = '<option value="">Tự động chọn giọng hay nhất</option>';
+      if (voices.length) {
+        html += voices.map(v => {
+          const s = scoreVoice(v);
+          const star = s >= 80 ? ' ★' : '';
+          const label = `${v.name} [${v.lang}]${star}`;
+          return `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(label)}</option>`;
+        }).join('');
+      } else {
+        html += '<option value="" disabled>Chưa tải được giọng tiếng Trung trên trình duyệt này</option>';
+      }
+
+      select.innerHTML = html;
+      if (currentVal && voices.some(v => v.voiceURI === currentVal)) {
+        select.value = currentVal;
+      } else {
+        select.value = '';
+      }
+    }
+
+    function pickBestVoice() {
+      const voices = getChineseVoices();
+      if (!voices.length) return null;
+      if (state.voiceURI) {
+        const chosen = voices.find(v => v.voiceURI === state.voiceURI);
+        if (chosen) return chosen;
+      }
+      return voices[0];
+    }
+
     function speakChinese(text) {
       const clean = String(text || '').trim();
       if (!clean) return;
@@ -832,12 +958,19 @@
       }
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(clean);
-      utter.lang = 'zh-CN';
-      utter.rate = 0.88;
-      const voices = window.speechSynthesis.getVoices();
-      const zhVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('zh'));
-      if (zhVoice) utter.voice = zhVoice;
+      const voice = pickBestVoice();
+      if (voice) {
+        utter.voice = voice;
+        utter.lang = voice.lang || 'zh-CN';
+      } else {
+        utter.lang = 'zh-CN';
+      }
+      utter.rate = state.rate || 0.88;
       window.speechSynthesis.speak(utter);
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = populateVoiceSelect;
     }
 
     // =========================================================
@@ -888,6 +1021,7 @@
         renderAnki();
       } else if (tabName === 'settings') {
         renderVocabBank();
+        populateVoiceSelect();
       }
     }
 
@@ -1004,7 +1138,7 @@
         for (let i = 0; i < chunks.length; i++) {
           prog.textContent = chunks.length > 1
             ? `Đang phân tích đoạn ${i + 1}/${chunks.length} bằng Gemini...`
-            : 'Đang dịch và tách từ bằng Gemini...';
+            : 'Đang dịch, gắn Pinyin và tách từ bằng Gemini...';
           const res = await apiCall('analyze', { text: chunks[i] });
           results.push(res.data);
         }
@@ -1023,7 +1157,7 @@
       document.getElementById('inputChinese').value = '';
     });
 
-    // Chế độ thủ công dự phòng
+    // Chế độ thủ công dự phòng (đã kèm pinyin cho từng câu)
     document.getElementById('btnCopyManualPrompt').addEventListener('click', async () => {
       const text = document.getElementById('inputChinese').value.trim();
       if (!text) {
@@ -1032,7 +1166,7 @@
       }
       const prompt = [
         'Bạn là giáo viên dạy tiếng Trung cho người Việt. Hãy phân tích đoạn văn dưới đây và CHỈ trả về JSON hợp lệ theo đúng cấu trúc sau:',
-        '{"translation":"Bản dịch tiếng Việt mượt","sentences":[{"zh":"Câu gốc 1","vi":"Câu dịch 1"}],"vocab":[{"word":"Từ vựng","pinyin":"phiên âm","meaning":"nghĩa ngắn","note":"ghi chú"}],"grammar":[{"pattern":"Cấu trúc","meaning":"nghĩa","explanation":"giải thích ngắn","example":"câu ví dụ trong bài"}],"words":[["từ","pinyin","nghĩa ngắn"]]}',
+        '{"translation":"Bản dịch tiếng Việt mượt","sentences":[{"zh":"Câu gốc 1","pinyin":"Phiên âm Pinyin đầy đủ có dấu thanh của câu 1","vi":"Câu dịch 1"}],"vocab":[{"word":"Từ vựng","pinyin":"phiên âm","meaning":"nghĩa ngắn","note":"ghi chú"}],"grammar":[{"pattern":"Cấu trúc","meaning":"nghĩa","explanation":"giải thích ngắn","example":"câu ví dụ trong bài"}],"words":[["từ","pinyin","nghĩa ngắn"]]}',
         '',
         'Đoạn văn:',
         text
@@ -1068,7 +1202,6 @@
       state.savedSet = new Set(state.vocab.map(v => v.tu_vung));
       const map = new Map();
 
-      // 1. Nạp từ trong bài hiện tại
       if (state.currentAnalysis) {
         if (Array.isArray(state.currentAnalysis.words)) {
           for (const w of state.currentAnalysis.words) {
@@ -1096,7 +1229,6 @@
         }
       }
 
-      // 2. Ưu tiên thông tin từ đã lưu trong kho của chính bạn
       for (const v of state.vocab) {
         if (v.tu_vung) {
           map.set(v.tu_vung.trim(), {
@@ -1122,7 +1254,6 @@
         baseSegments = str.match(/[\u4e00-\u9fff]|[a-zA-Z0-9]+|./gu) || [str];
       }
 
-      // Ghép các cụm từ dài có trong wordMap (tối đa 4 mảnh ghép liền nhau)
       const tokens = [];
       let i = 0;
       while (i < baseSegments.length) {
@@ -1159,12 +1290,13 @@
       }
       section.style.display = 'block';
 
+      const showPinyin = document.getElementById('chkPinyin').checked;
       const showVi = document.getElementById('chkBilingual').checked;
       const sentences = Array.isArray(data.sentences) && data.sentences.length
         ? data.sentences
-        : [{ zh: data.rawText || '', vi: data.translation || '' }];
+        : [{ zh: data.rawText || '', pinyin: '', vi: data.translation || '' }];
 
-      // 1. Render bài đọc chạm từ
+      // 1. Render bài đọc chạm từ + dòng Pinyin từng câu
       const readerHtml = sentences.map((s, idx) => {
         const tokens = tokenizeSentence(s.zh);
         const tokensHtml = tokens.map(tk => {
@@ -1179,6 +1311,7 @@
         return `
           <div class="sentence-block">
             <div class="zh-line">${tokensHtml}</div>
+            ${showPinyin && s.pinyin ? `<div class="pinyin-line">${escapeHtml(s.pinyin)}</div>` : ''}
             ${showVi && s.vi ? `<div class="vi-line">${escapeHtml(s.vi)}</div>` : ''}
             <div class="sent-actions">
               <button class="icon-btn" data-speak-sidx="${idx}">🔊 Nghe câu</button>
@@ -1234,6 +1367,11 @@
         : '<div class="empty-state">Không phát hiện điểm ngữ pháp đặc biệt.</div>';
     }
 
+    document.getElementById('chkPinyin').addEventListener('change', (e) => {
+      state.showPinyin = e.target.checked;
+      localStorage.setItem(LS_KEYS.SHOW_PINYIN, String(state.showPinyin));
+      renderAnalysis();
+    });
     document.getElementById('chkBilingual').addEventListener('change', renderAnalysis);
 
     // Event delegation trong khu vực bài đọc
@@ -1313,7 +1451,6 @@
 
       document.getElementById('wordSheetBackdrop').classList.add('open');
 
-      // Nếu từ này chưa có nghĩa sẵn trong bộ từ điển nhanh, tự gọi hỏi AI luôn
       if (!info.meaning && state.url && state.pin) {
         triggerDeepLookup();
       }
@@ -1350,7 +1487,6 @@
           state.activeSheetData.sentenceVi = d.sentence_vi;
           document.getElementById('sheetCtxVi').textContent = d.sentence_vi;
         }
-        // Cập nhật cache nhanh để lần sau chạm vào hiện ngay
         state.wordMap.set(state.activeSheetData.word, {
           word: state.activeSheetData.word,
           pinyin: d.pinyin || '',
@@ -1626,10 +1762,8 @@
     }
 
     async function rateAnkiCard(card, quality) {
-      // Cập nhật mượt trên màn hình ngay lập tức
       state.ankiQueue.shift();
       if (quality === 1) {
-        // Nếu quên thì đẩy lại xuống cuối phiên hôm nay để lặp lại
         state.ankiQueue.push(card);
       } else {
         state.ankiDoneCount += 1;
@@ -1637,7 +1771,6 @@
       state.ankiFlipped = false;
       renderAnki();
 
-      // Đồng bộ âm thầm lên Google Sheets
       try {
         const res = await apiCall('reviewVocab', { id: card.id, quality });
         if (res.data) {
@@ -1665,7 +1798,7 @@
     });
 
     // =========================================================
-    // KHO TỪ & CÀI ĐẶT
+    // KHO TỪ & CÀI ĐẶT GIỌNG ĐỌC + KẾT NỐI
     // =========================================================
     function renderVocabBank() {
       const box = document.getElementById('vocabBankList');
@@ -1746,6 +1879,28 @@
       }
     });
 
+    // Sự kiện cài đặt giọng đọc
+    document.getElementById('cfgVoice').addEventListener('change', (e) => {
+      state.voiceURI = e.target.value;
+      localStorage.setItem(LS_KEYS.VOICE, state.voiceURI);
+      showToast('Đã lưu lựa chọn giọng đọc.');
+    });
+
+    document.getElementById('cfgRate').addEventListener('input', (e) => {
+      state.rate = Number(e.target.value) || 0.88;
+      document.getElementById('rateValue').textContent = state.rate.toFixed(2) + 'x';
+      localStorage.setItem(LS_KEYS.RATE, String(state.rate));
+    });
+
+    document.getElementById('btnTestVoice').addEventListener('click', () => {
+      speakChinese('你好，欢迎学习中文，今天的天气真不错。');
+    });
+
+    document.getElementById('btnReloadVoices').addEventListener('click', () => {
+      populateVoiceSelect();
+      showToast(`Đã tìm thấy ${getChineseVoices().length} giọng tiếng Trung trên máy.`);
+    });
+
     async function syncVocabFromSheets(silent = true) {
       try {
         const res = await apiCall('getVocab');
@@ -1800,6 +1955,14 @@
     (function init() {
       document.getElementById('cfgUrl').value = state.url;
       document.getElementById('cfgPin').value = state.pin;
+      document.getElementById('chkPinyin').checked = state.showPinyin;
+      document.getElementById('cfgRate').value = String(state.rate);
+      document.getElementById('rateValue').textContent = state.rate.toFixed(2) + 'x';
+
+      populateVoiceSelect();
+      setTimeout(populateVoiceSelect, 350);
+      setTimeout(populateVoiceSelect, 1200);
+
       rebuildWordMaps();
       updateDueBadge();
       if (state.currentAnalysis) {
