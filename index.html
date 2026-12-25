@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Học Tiếng Trung</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Học Tiếng Trung" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23c81e1e'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif'>中</text></svg>" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23c81e1e'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif'>中</text></svg>" />
+  <style>
+    :root {
+      --bg: #f5f6fa;
+      --card: #ffffff;
+      --text: #18181b;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #c81e1e;
+      --primary-soft: #fef2f2;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --radius: 14px;
+      --nav-h: 64px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 20px);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .status-dot {
+      font-size: 12px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9ca3af;
+    }
+    .dot.ok { background: var(--green); }
+    .dot.err { background: var(--primary); }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    textarea, input[type="text"], input[type="password"], input[type="url"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+
+    textarea:focus, input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(200, 30, 30, 0.1);
+    }
+
+    textarea { resize: vertical; min-height: 120px; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #f3f4f6; color: var(--text); }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 7px 11px; font-size: 13px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .sub-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .sub-tabs::-webkit-scrollbar { display: none; }
+
+    .pill {
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Bài đọc chạm tra từ */
+    .sentence-block {
+      padding: 12px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .sentence-block:last-child { border-bottom: none; }
+
+    .zh-line {
+      font-size: 21px;
+      line-height: 1.9;
+      letter-spacing: 0.02em;
+      color: #111827;
+      word-break: break-word;
+    }
+
+    .zh-token {
+      display: inline;
+      padding: 2px 1px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .zh-token:hover, .zh-token.active-word {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .zh-token.saved-word {
+      background: #fef9c3;
+      border-bottom: 2px solid #eab308;
+    }
+    .zh-token.known-word {
+      border-bottom: 1px dotted #cbd5e1;
+    }
+
+    .vi-line {
+      margin-top: 6px;
+      font-size: 14px;
+      color: #4b5563;
+      background: #f9fafb;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border-left: 3px solid #d1d5db;
+    }
+
+    .sent-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .icon-btn {
+      background: #f3f4f6;
+      color: #374151;
+      padding: 5px 9px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Danh sách từ vựng & ngữ pháp */
+    .list-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .list-item:last-child { border-bottom: none; }
+
+    .item-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .zh-word {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .pinyin {
+      font-size: 14px;
+      color: var(--primary);
+      font-weight: 500;
+    }
+    .meaning {
+      font-size: 15px;
+      margin-top: 3px;
+      color: #1f2937;
+    }
+    .note-text {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #4b5563;
+    }
+    .tag.due { background: var(--primary-soft); color: var(--primary); }
+    .tag.ok { background: var(--green-soft); color: var(--green); }
+
+    /* Ôn tập Anki */
+    .anki-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+    .stat-num { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .flashcard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 18px;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+      cursor: pointer;
+    }
+
+    .fc-word {
+      font-size: 40px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #111827;
+    }
+    .fc-pinyin { font-size: 19px; color: var(--primary); font-weight: 600; margin-bottom: 10px; }
+    .fc-meaning { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+    .fc-note { font-size: 14px; color: var(--muted); margin-bottom: 12px; }
+    .fc-context {
+      width: 100%;
+      background: #f9fafb;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      text-align: left;
+      font-size: 15px;
+    }
+    .fc-context .zh-ctx { font-size: 17px; color: #111827; margin-bottom: 4px; }
+    .fc-context .vi-ctx { font-size: 13px; color: var(--muted); }
+
+    .anki-buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .anki-btn {
+      flex-direction: column;
+      padding: 10px 4px;
+      gap: 2px;
+      border-radius: 12px;
+    }
+    .anki-btn small { font-size: 11px; font-weight: 500; opacity: 0.9; }
+    .q1 { background: #fee2e2; color: #b91c1c; }
+    .q2 { background: #fef3c7; color: #b45309; }
+    .q3 { background: #dcfce7; color: #15803d; }
+    .q4 { background: #dbeafe; color: #1d4ed8; }
+
+    /* Bottom Sheet tra từ */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.42);
+      z-index: 40;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet-backdrop.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 760px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 20px 20px 0 0;
+      padding: 16px 18px calc(18px + env(safe-area-inset-bottom));
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.16);
+      animation: slideUp 0.18s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      background: #d1d5db;
+      border-radius: 999px;
+      margin: 0 auto 12px;
+    }
+
+    .field-group { margin-bottom: 10px; }
+    .field-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    /* Thanh điều hướng dưới cùng */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding-bottom: env(safe-area-inset-bottom);
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    }
+
+    .nav-btn {
+      background: transparent;
+      border-radius: 0;
+      flex-direction: column;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 4px;
+      position: relative;
+    }
+    .nav-btn .nav-ico { font-size: 20px; line-height: 1; }
+    .nav-btn.active { color: var(--primary); }
+
+    .badge-count {
+      position: absolute;
+      top: 5px;
+      right: calc(50% - 26px);
+      background: var(--primary);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    /* Banner & Toast */
+    .setup-banner {
+      background: var(--amber-soft);
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .progress-box {
+      background: var(--blue-soft);
+      color: #1e40af;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(64px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #18181b;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      padding: 6px 0;
+      gap: 10px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    details summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1><span class="logo-badge">中</span> Học Tiếng Trung</h1>
+    <div class="status-dot" id="headerStatus" title="Mở Cài đặt">
+      <span class="dot" id="connDot"></span>
+      <span id="connText">Chưa kết nối</span>
+    </div>
+  </header>
+
+  <div class="toast" id="toast"></div>
+
+  <main>
+    <div class="setup-banner" id="setupBanner">
+      Bạn chưa nhập <b>Link cầu nối Apps Script</b> và <b>Mã PIN</b>.
+      <button class="btn-primary btn-sm" style="margin-top:8px;display:block;" onclick="switchTab('settings')">Mở Cài đặt ngay</button>
+    </div>
+
+    <!-- ==================== TAB 1: ĐỌC & DỊCH ==================== -->
+    <section class="tab-pane active" id="tab-read">
+      <div class="card">
+        <div class="card-title">
+          <span>Dán đoạn văn tiếng Trung</span>
+          <button class="btn-outline btn-sm" id="btnToggleHistory">Lịch sử bài đọc</button>
+        </div>
+        <textarea id="inputChinese" placeholder="Dán đoạn văn tiếng Trung dài vào đây... App sẽ tự chia đoạn để Gemini dịch mượt, bóc ngữ pháp và tách từ để bạn chạm xem nghĩa ngay."></textarea>
+        <div class="btn-row">
+          <button class="btn-primary" id="btnAnalyze" style="flex:1;">Phân tích bằng Gemini</button>
+          <button class="btn-secondary" id="btnClearInput">Xóa</button>
+        </div>
+        <div class="progress-box" id="analyzeProgress"></div>
+
+        <!-- Chế độ dự phòng thủ công không tốn API -->
+        <details style="margin-top:12px;">
+          <summary>Chế độ dự phòng thủ công (khi hết lượt API miễn phí)</summary>
+          <div style="margin-top:10px; font-size:13px; color:#4b5563;">
+            <p style="margin:0 0 8px;">1) Dán đoạn tiếng Trung vào ô trên → bấm sao chép câu lệnh gửi sang Gemini / ChatGPT web.<br>2) Copy kết quả JSON dán vào ô dưới rồi bấm <b>Nạp vào bài đọc</b>.</p>
+            <div class="btn-row" style="margin-bottom:8px;">
+              <button class="btn-outline btn-sm" id="btnCopyManualPrompt">Copy câu lệnh chuẩn</button>
+            </div>
+            <textarea id="manualJsonInput" style="min-height:80px; font-size:13px;" placeholder='Dán đoạn JSON kết quả từ khung chat AI vào đây...'></textarea>
+            <div class="btn-row">
+              <button class="btn-blue btn-sm" id="btnImportManualJson">Nạp vào bài đọc</button>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Khung lịch sử bài đọc -->
+      <div class="card" id="historyCard" style="display:none;">
+        <div class="card-title">
+          <span>Bài đọc đã lưu trên Google Sheets</span>
+          <button class="btn-secondary btn-sm" id="btnRefreshHistory">Tải lại</button>
+        </div>
+        <div id="historyList"></div>
+      </div>
+
+      <!-- Kết quả phân tích -->
+      <div id="analysisSection" style="display:none;">
+        <div class="card" style="padding:12px 16px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <label style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600; cursor:pointer;">
+              <input type="checkbox" id="chkBilingual" checked /> Hiện dịch từng câu
+            </label>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-outline btn-sm" id="btnSaveReading">Lưu bài đọc</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-tabs" id="readSubTabs">
+          <div class="pill active" data-sub="reader">Bài đọc (chạm từ)</div>
+          <div class="pill" data-sub="translation">Bản dịch liền</div>
+          <div class="pill" data-sub="vocab">Từ vựng (<span id="countReadVocab">0</span>)</div>
+          <div class="pill" data-sub="grammar">Ngữ pháp (<span id="countReadGrammar">0</span>)</div>
+        </div>
+
+        <div class="card" id="sub-reader">
+          <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">
+            Chạm vào bất kỳ từ tiếng Trung nào để xem nghĩa và lưu vào kho. Từ nền vàng là từ bạn đã lưu trước đó.
+          </div>
+          <div id="readerContent"></div>
+        </div>
+
+        <div class="card" id="sub-translation" style="display:none;">
+          <div class="card-title">Bản dịch tiếng Việt</div>
+          <div id="translationContent" style="white-space:pre-line; font-size:16px;"></div>
+        </div>
+
+        <div class="card" id="sub-vocab" style="display:none;">
+          <div class="card-title">Từ vựng quan trọng trong bài</div>
+          <div id="readVocabList"></div>
+        </div>
+
+        <div class="card" id="sub-grammar" style="display:none;">
+          <div class="card-title">Điểm ngữ pháp nổi bật</div>
+          <div id="readGrammarList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ÔN TẬP (ANKI) ==================== -->
+    <section class="tab-pane" id="tab-anki">
+      <div class="anki-stats">
+        <div class="stat-box">
+          <div class="stat-num" id="statDue">0</div>
+          <div class="stat-label">Cần ôn hôm nay</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statTotal" style="color:var(--blue);">0</div>
+          <div class="stat-label">Tổng kho từ</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statDone" style="color:var(--green);">0</div>
+          <div class="stat-label">Đã ôn phiên này</div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:10px 14px;">
+        <div class="toggle-row">
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="chkShowCtxFront" checked /> Hiện câu gốc ở mặt trước
+          </label>
+          <button class="btn-outline btn-sm" id="btnSyncAnki">Đồng bộ</button>
+        </div>
+      </div>
+
+      <div id="ankiArena"></div>
+    </section>
+
+    <!-- ==================== TAB 3: KHO TỪ & CÀI ĐẶT ==================== -->
+    <section class="tab-pane" id="tab-settings">
+      <div class="card">
+        <div class="card-title">
+          <span>Kho từ vựng đã lưu</span>
+          <button class="btn-outline btn-sm" id="btnSyncVocab">Đồng bộ Sheets</button>
+        </div>
+        <input type="text" id="searchVocab" placeholder="Tìm theo chữ Hán, Pinyin hoặc nghĩa tiếng Việt..." />
+        <div class="sub-tabs" id="vocabFilterTabs" style="margin-top:10px; margin-bottom:6px;">
+          <div class="pill active" data-filter="all">Tất cả</div>
+          <div class="pill" data-filter="due">Đến hạn ôn</div>
+          <div class="pill" data-filter="new">Từ mới lưu</div>
+        </div>
+        <div id="vocabBankList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Kết nối Google Apps Script</div>
+        <div class="field-group">
+          <label for="cfgUrl">Đường link cầu nối (kết thúc bằng /exec)</label>
+          <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="field-group">
+          <label for="cfgPin">Mã PIN cá nhân (APP_PIN đã cài ở Bước 3)</label>
+          <input type="password" id="cfgPin" placeholder="Nhập mã PIN của bạn" />
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary btn-block" id="btnSaveConfig">Lưu & Kiểm tra kết nối</button>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin:10px 0 0;">
+          Thông tin kết nối chỉ lưu trên trình duyệt của thiết bị này, không gửi đi đâu khác ngoài Apps Script cá nhân của bạn.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== BOTTOM SHEET TRA TỪ ==================== -->
+  <div class="sheet-backdrop" id="wordSheetBackdrop">
+    <div class="sheet" id="wordSheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:10px;">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="sheetWord" style="font-size:28px; font-weight:800;"></span>
+            <button class="icon-btn" id="btnSpeakWord" title="Nghe phát âm">🔊 Nghe</button>
+          </div>
+          <div id="sheetStatusBadge" style="margin-top:4px;"></div>
+        </div>
+        <button class="btn-secondary btn-sm" id="btnCloseSheet">Đóng</button>
+      </div>
+
+      <div class="field-group">
+        <label>Pinyin</label>
+        <input type="text" id="sheetPinyin" placeholder="Chưa có Pinyin — bấm Hỏi sâu AI để lấy" />
+      </div>
+      <div class="field-group">
+        <label>Nghĩa tiếng Việt (có thể tự sửa ngắn gọn theo ý bạn)</label>
+        <input type="text" id="sheetMeaning" placeholder="Nghĩa tiếng Việt..." />
+      </div>
+      <div class="field-group">
+        <label>Ghi chú / Sắc thái dùng từ</label>
+        <input type="text" id="sheetNote" placeholder="Ghi chú thêm (tùy chọn)..." />
+      </div>
+      <div id="sheetContextBox" class="fc-context" style="margin-bottom:12px; display:none;">
+        <div class="zh-ctx" id="sheetCtxZh"></div>
+        <div class="vi-ctx" id="sheetCtxVi"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-blue" id="btnDeepLookup" style="flex:1;">✨ Hỏi sâu AI</button>
+        <button class="btn-green" id="btnSaveSheetVocab" style="flex:1;">Lưu vào kho</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== THANH TAB DƯỚI CÙNG ==================== -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="read">
+      <span class="nav-ico">📖</span>
+      <span>Đọc & Dịch</span>
+    </button>
+    <button class="nav-btn" data-tab="anki">
+      <span class="nav-ico">🧠</span>
+      <span>Ôn tập</span>
+      <span class="badge-count" id="navDueBadge">0</span>
+    </button>
+    <button class="nav-btn" data-tab="settings">
+      <span class="nav-ico">📚</span>
+      <span>Kho từ</span>
+    </button>
+  </nav>
+
+  <script>
+    // =========================================================
+    // TRẠNG THÁI ỨNG DỤNG & LƯU TẠM TRÊN THIẾT BỊ
+    // =========================================================
+    const LS_KEYS = {
+      URL: 'zh_app_url',
+      PIN: 'zh_app_pin',
+      VOCAB: 'zh_app_vocab',
+      CURRENT: 'zh_app_current_analysis',
+      READINGS: 'zh_app_readings'
+    };
+
+    const state = {
+      url: localStorage.getItem(LS_KEYS.URL) || '',
+      pin: localStorage.getItem(LS_KEYS.PIN) || '',
+      vocab: safeJsonParse(localStorage.getItem(LS_KEYS.VOCAB), []),
+      readings: safeJsonParse(localStorage.getItem(LS_KEYS.READINGS), []),
+      currentAnalysis: safeJsonParse(localStorage.getItem(LS_KEYS.CURRENT), null),
+      wordMap: new Map(),
+      savedSet: new Set(),
+      activeSheetData: null,
+      vocabFilter: 'all',
+      // Trạng thái Anki
+      ankiQueue: [],
+      ankiFlipped: false,
+      ankiDoneCount: 0,
+      ankiPracticeAll: false
+    };
+
+    const zhSegmenter = (typeof Intl !== 'undefined' && Intl.Segmenter)
+      ? new Intl.Segmenter('zh', { granularity: 'word' })
+      : null;
+
+    // =========================================================
+    // TIỆN ÍCH CHUNG
+    // =========================================================
+    function safeJsonParse(str, fallback) {
+      try { return str ? JSON.parse(str) : fallback; } catch { return fallback; }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function todayYMD() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg, duration = 2600) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), duration);
+    }
+
+    function speakChinese(text) {
+      const clean = String(text || '').trim();
+      if (!clean) return;
+      if (!('speechSynthesis' in window)) {
+        showToast('Trình duyệt này chưa hỗ trợ đọc phát âm.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.lang = 'zh-CN';
+      utter.rate = 0.88;
+      const voices = window.speechSynthesis.getVoices();
+      const zhVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('zh'));
+      if (zhVoice) utter.voice = zhVoice;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // =========================================================
+    // GỌI APPS SCRIPT (DÙNG text/plain ĐỂ TRÁNH LỖI CORS)
+    // =========================================================
+    async function apiCall(action, payload = {}) {
+      if (!state.url || !state.pin) {
+        throw new Error('Bạn chưa cài Link cầu nối và Mã PIN trong mục Kho từ / Cài đặt.');
+      }
+      const res = await fetch(state.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, pin: state.pin, action })
+      });
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error('Không đọc được phản hồi từ Apps Script. Kiểm tra lại đường link /exec và quyền "Bất kỳ ai".');
+      }
+      if (!data.ok) {
+        throw new Error(data.error || 'Yêu cầu thất bại.');
+      }
+      return data;
+    }
+
+    function updateConnectionUI(status, text) {
+      const dot = document.getElementById('connDot');
+      const label = document.getElementById('connText');
+      const banner = document.getElementById('setupBanner');
+      dot.className = 'dot' + (status === 'ok' ? ' ok' : status === 'err' ? ' err' : '');
+      label.textContent = text;
+      banner.style.display = (!state.url || !state.pin) ? 'block' : 'none';
+    }
+
+    // =========================================================
+    // CHUYỂN TAB CHÍNH & TAB PHỤ
+    // =========================================================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabName);
+      });
+      if (tabName === 'anki') {
+        buildAnkiQueue();
+        renderAnki();
+      } else if (tabName === 'settings') {
+        renderVocabBank();
+      }
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('headerStatus').addEventListener('click', () => switchTab('settings'));
+
+    document.querySelectorAll('#readSubTabs .pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('#readSubTabs .pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        const sub = pill.dataset.sub;
+        ['reader', 'translation', 'vocab', 'grammar'].forEach(id => {
+          document.getElementById('sub-' + id).style.display = (id === sub) ? 'block' : 'none';
+        });
+      });
+    });
+
+    // =========================================================
+    // TÁCH ĐOẠN VĂN DÀI & PHÂN TÍCH BẰNG GEMINI
+    // =========================================================
+    function splitIntoChunks(text, maxLen = 550) {
+      const paragraphs = text.split(/\n+/).map(p => p.trim()).filter(Boolean);
+      const units = [];
+      for (const p of paragraphs) {
+        if (p.length <= maxLen) {
+          units.push(p);
+        } else {
+          const sents = p.match(/[^。！？.!?\n]+[。！？.!?]?/g) || [p];
+          for (const s of sents) units.push(s.trim());
+        }
+      }
+      const chunks = [];
+      let buf = '';
+      for (const u of units) {
+        if (buf && (buf.length + u.length + 1) > maxLen) {
+          chunks.push(buf);
+          buf = u;
+        } else {
+          buf = buf ? (buf + '\n' + u) : u;
+        }
+      }
+      if (buf) chunks.push(buf);
+      return chunks;
+    }
+
+    function mergeAnalyses(parts, rawText) {
+      const merged = {
+        rawText,
+        translation: '',
+        sentences: [],
+        vocab: [],
+        grammar: [],
+        words: []
+      };
+      const seenVocab = new Set();
+      const seenGrammar = new Set();
+      const seenWords = new Set();
+      const transArr = [];
+
+      for (const p of parts) {
+        if (!p) continue;
+        if (p.translation) transArr.push(String(p.translation).trim());
+        if (Array.isArray(p.sentences)) {
+          merged.sentences.push(...p.sentences);
+        }
+        if (Array.isArray(p.vocab)) {
+          for (const v of p.vocab) {
+            if (v && v.word && !seenVocab.has(v.word)) {
+              seenVocab.add(v.word);
+              merged.vocab.push(v);
+            }
+          }
+        }
+        if (Array.isArray(p.grammar)) {
+          for (const g of p.grammar) {
+            const key = g && g.pattern ? g.pattern.trim() : '';
+            if (key && !seenGrammar.has(key)) {
+              seenGrammar.add(key);
+              merged.grammar.push(g);
+            }
+          }
+        }
+        if (Array.isArray(p.words)) {
+          for (const w of p.words) {
+            if (Array.isArray(w) && w[0] && !seenWords.has(w[0])) {
+              seenWords.add(w[0]);
+              merged.words.push(w);
+            }
+          }
+        }
+      }
+      merged.translation = transArr.join('\n\n');
+      return merged;
+    }
+
+    document.getElementById('btnAnalyze').addEventListener('click', async () => {
+      const text = document.getElementById('inputChinese').value.trim();
+      if (!text) {
+        showToast('Hãy dán đoạn văn tiếng Trung vào trước nhé.');
+        return;
+      }
+      const btn = document.getElementById('btnAnalyze');
+      const prog = document.getElementById('analyzeProgress');
+      const chunks = splitIntoChunks(text, 550);
+
+      btn.disabled = true;
+      prog.style.display = 'block';
+
+      try {
+        const results = [];
+        for (let i = 0; i < chunks.length; i++) {
+          prog.textContent = chunks.length > 1
+            ? `Đang phân tích đoạn ${i + 1}/${chunks.length} bằng Gemini...`
+            : 'Đang dịch và tách từ bằng Gemini...';
+          const res = await apiCall('analyze', { text: chunks[i] });
+          results.push(res.data);
+        }
+        const merged = mergeAnalyses(results, text);
+        setCurrentAnalysis(merged);
+        showToast('Phân tích xong! Chạm vào bất kỳ từ nào để xem nghĩa.');
+      } catch (err) {
+        showToast(err.message, 4200);
+      } finally {
+        btn.disabled = false;
+        prog.style.display = 'none';
+      }
+    });
+
+    document.getElementById('btnClearInput').addEventListener('click', () => {
+      document.getElementById('inputChinese').value = '';
+    });
+
+    // Chế độ thủ công dự phòng
+    document.getElementById('btnCopyManualPrompt').addEventListener('click', async () => {
+      const text = document.getElementById('inputChinese').value.trim();
+      if (!text) {
+        showToast('Dán đoạn văn tiếng Trung vào ô trên trước đã nhé.');
+        return;
+      }
+      const prompt = [
+        'Bạn là giáo viên dạy tiếng Trung cho người Việt. Hãy phân tích đoạn văn dưới đây và CHỈ trả về JSON hợp lệ theo đúng cấu trúc sau:',
+        '{"translation":"Bản dịch tiếng Việt mượt","sentences":[{"zh":"Câu gốc 1","vi":"Câu dịch 1"}],"vocab":[{"word":"Từ vựng","pinyin":"phiên âm","meaning":"nghĩa ngắn","note":"ghi chú"}],"grammar":[{"pattern":"Cấu trúc","meaning":"nghĩa","explanation":"giải thích ngắn","example":"câu ví dụ trong bài"}],"words":[["từ","pinyin","nghĩa ngắn"]]}',
+        '',
+        'Đoạn văn:',
+        text
+      ].join('\n');
+      try {
+        await navigator.clipboard.writeText(prompt);
+        showToast('Đã copy câu lệnh! Dán sang Gemini/ChatGPT rồi copy JSON về đây.');
+      } catch {
+        showToast('Không tự copy được, bạn hãy bôi đen copy thủ công.');
+      }
+    });
+
+    document.getElementById('btnImportManualJson').addEventListener('click', () => {
+      const raw = document.getElementById('manualJsonInput').value.trim();
+      if (!raw) { showToast('Hãy dán đoạn JSON kết quả vào trước.'); return; }
+      try {
+        const cleaned = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+        const obj = JSON.parse(cleaned);
+        const text = document.getElementById('inputChinese').value.trim() ||
+          (Array.isArray(obj.sentences) ? obj.sentences.map(s => s.zh).join('') : '');
+        setCurrentAnalysis(mergeAnalyses([obj], text));
+        document.getElementById('manualJsonInput').value = '';
+        showToast('Đã nạp bài đọc thành công!');
+      } catch {
+        showToast('Đoạn JSON chưa hợp lệ — hãy đảm bảo copy trọn vẹn từ dấu { đến }.', 4000);
+      }
+    });
+
+    // =========================================================
+    // DỰNG TỪ ĐIỂN NHANH & HIỂN THỊ BÀI ĐỌC CHẠM TỪ
+    // =========================================================
+    function rebuildWordMaps() {
+      state.savedSet = new Set(state.vocab.map(v => v.tu_vung));
+      const map = new Map();
+
+      // 1. Nạp từ trong bài hiện tại
+      if (state.currentAnalysis) {
+        if (Array.isArray(state.currentAnalysis.words)) {
+          for (const w of state.currentAnalysis.words) {
+            if (Array.isArray(w) && w[0]) {
+              map.set(w[0].trim(), {
+                word: w[0].trim(),
+                pinyin: w[1] || '',
+                meaning: w[2] || '',
+                note: ''
+              });
+            }
+          }
+        }
+        if (Array.isArray(state.currentAnalysis.vocab)) {
+          for (const v of state.currentAnalysis.vocab) {
+            if (v && v.word) {
+              map.set(v.word.trim(), {
+                word: v.word.trim(),
+                pinyin: v.pinyin || '',
+                meaning: v.meaning || '',
+                note: v.note || ''
+              });
+            }
+          }
+        }
+      }
+
+      // 2. Ưu tiên thông tin từ đã lưu trong kho của chính bạn
+      for (const v of state.vocab) {
+        if (v.tu_vung) {
+          map.set(v.tu_vung.trim(), {
+            word: v.tu_vung.trim(),
+            pinyin: v.pinyin || '',
+            meaning: v.nghia_vi || '',
+            note: v.ghi_chu || ''
+          });
+        }
+      }
+
+      state.wordMap = map;
+    }
+
+    function tokenizeSentence(sentence) {
+      const str = String(sentence || '');
+      let baseSegments = [];
+      if (zhSegmenter) {
+        for (const s of zhSegmenter.segment(str)) {
+          baseSegments.push(s.segment);
+        }
+      } else {
+        baseSegments = str.match(/[\u4e00-\u9fff]|[a-zA-Z0-9]+|./gu) || [str];
+      }
+
+      // Ghép các cụm từ dài có trong wordMap (tối đa 4 mảnh ghép liền nhau)
+      const tokens = [];
+      let i = 0;
+      while (i < baseSegments.length) {
+        let matched = null;
+        let matchedLen = 1;
+        const maxTry = Math.min(4, baseSegments.length - i);
+        for (let len = maxTry; len >= 2; len--) {
+          const candidate = baseSegments.slice(i, i + len).join('');
+          if (state.wordMap.has(candidate)) {
+            matched = candidate;
+            matchedLen = len;
+            break;
+          }
+        }
+        tokens.push(matched || baseSegments[i]);
+        i += matchedLen;
+      }
+      return tokens;
+    }
+
+    function setCurrentAnalysis(analysis) {
+      state.currentAnalysis = analysis;
+      localStorage.setItem(LS_KEYS.CURRENT, JSON.stringify(analysis));
+      rebuildWordMaps();
+      renderAnalysis();
+    }
+
+    function renderAnalysis() {
+      const data = state.currentAnalysis;
+      const section = document.getElementById('analysisSection');
+      if (!data) {
+        section.style.display = 'none';
+        return;
+      }
+      section.style.display = 'block';
+
+      const showVi = document.getElementById('chkBilingual').checked;
+      const sentences = Array.isArray(data.sentences) && data.sentences.length
+        ? data.sentences
+        : [{ zh: data.rawText || '', vi: data.translation || '' }];
+
+      // 1. Render bài đọc chạm từ
+      const readerHtml = sentences.map((s, idx) => {
+        const tokens = tokenizeSentence(s.zh);
+        const tokensHtml = tokens.map(tk => {
+          const hasZh = /[\u4e00-\u9fff]/.test(tk);
+          if (!hasZh) return escapeHtml(tk);
+          const isSaved = state.savedSet.has(tk);
+          const isKnown = state.wordMap.has(tk);
+          const cls = isSaved ? 'zh-token saved-word' : (isKnown ? 'zh-token known-word' : 'zh-token');
+          return `<span class="${cls}" data-word="${escapeHtml(tk)}" data-sidx="${idx}">${escapeHtml(tk)}</span>`;
+        }).join('');
+
+        return `
+          <div class="sentence-block">
+            <div class="zh-line">${tokensHtml}</div>
+            ${showVi && s.vi ? `<div class="vi-line">${escapeHtml(s.vi)}</div>` : ''}
+            <div class="sent-actions">
+              <button class="icon-btn" data-speak-sidx="${idx}">🔊 Nghe câu</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('readerContent').innerHTML = readerHtml;
+
+      // 2. Render bản dịch liền
+      document.getElementById('translationContent').textContent =
+        data.translation || sentences.map(s => s.vi).filter(Boolean).join('\n');
+
+      // 3. Render danh sách từ vựng nổi bật
+      const vocabArr = Array.isArray(data.vocab) ? data.vocab : [];
+      document.getElementById('countReadVocab').textContent = vocabArr.length;
+      document.getElementById('readVocabList').innerHTML = vocabArr.length
+        ? vocabArr.map((v, idx) => {
+            const isSaved = state.savedSet.has(v.word);
+            return `
+              <div class="list-item">
+                <div class="item-head">
+                  <div>
+                    <span class="zh-word">${escapeHtml(v.word)}</span>
+                    <span class="pinyin" style="margin-left:6px;">${escapeHtml(v.pinyin)}</span>
+                  </div>
+                  <div style="display:flex; gap:6px;">
+                    <button class="icon-btn" data-speak-word="${escapeHtml(v.word)}">🔊</button>
+                    <button class="${isSaved ? 'btn-secondary' : 'btn-green'} btn-sm" data-quick-save-vidx="${idx}">
+                      ${isSaved ? 'Đã lưu' : '+ Lưu'}
+                    </button>
+                  </div>
+                </div>
+                <div class="meaning">${escapeHtml(v.meaning)}</div>
+                ${v.note ? `<div class="note-text">${escapeHtml(v.note)}</div>` : ''}
+              </div>
+            `;
+          }).join('')
+        : '<div class="empty-state">Chưa có danh sách từ vựng cho bài này.</div>';
+
+      // 4. Render danh sách ngữ pháp
+      const gramArr = Array.isArray(data.grammar) ? data.grammar : [];
+      document.getElementById('countReadGrammar').textContent = gramArr.length;
+      document.getElementById('readGrammarList').innerHTML = gramArr.length
+        ? gramArr.map(g => `
+            <div class="list-item">
+              <div class="zh-word" style="font-size:17px; color:var(--primary);">${escapeHtml(g.pattern)}</div>
+              <div class="meaning"><b>Nghĩa:</b> ${escapeHtml(g.meaning)}</div>
+              ${g.explanation ? `<div class="note-text" style="color:#374151;">${escapeHtml(g.explanation)}</div>` : ''}
+              ${g.example ? `<div class="vi-line" style="margin-top:6px;"><b>Ví dụ:</b> ${escapeHtml(g.example)}</div>` : ''}
+            </div>
+          `).join('')
+        : '<div class="empty-state">Không phát hiện điểm ngữ pháp đặc biệt.</div>';
+    }
+
+    document.getElementById('chkBilingual').addEventListener('change', renderAnalysis);
+
+    // Event delegation trong khu vực bài đọc
+    document.getElementById('readerContent').addEventListener('click', (e) => {
+      const speakBtn = e.target.closest('[data-speak-sidx]');
+      if (speakBtn) {
+        const idx = Number(speakBtn.dataset.speakSidx);
+        const s = state.currentAnalysis?.sentences?.[idx];
+        if (s && s.zh) speakChinese(s.zh);
+        return;
+      }
+      const tokenEl = e.target.closest('.zh-token');
+      if (tokenEl) {
+        document.querySelectorAll('.zh-token.active-word').forEach(el => el.classList.remove('active-word'));
+        tokenEl.classList.add('active-word');
+        const word = tokenEl.dataset.word;
+        const sidx = Number(tokenEl.dataset.sidx);
+        const sent = state.currentAnalysis?.sentences?.[sidx] || { zh: '', vi: '' };
+        openWordSheet(word, sent.zh, sent.vi);
+      }
+    });
+
+    // Event delegation trong danh sách từ vựng của bài
+    document.getElementById('readVocabList').addEventListener('click', async (e) => {
+      const spk = e.target.closest('[data-speak-word]');
+      if (spk) { speakChinese(spk.dataset.speakWord); return; }
+
+      const saveBtn = e.target.closest('[data-quick-save-vidx]');
+      if (saveBtn) {
+        const idx = Number(saveBtn.dataset.quickSaveVidx);
+        const v = state.currentAnalysis?.vocab?.[idx];
+        if (!v) return;
+        const sent = (state.currentAnalysis.sentences || []).find(s => s.zh && s.zh.includes(v.word)) || { zh: '', vi: '' };
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Đang lưu...';
+        await performSaveVocab({
+          tu_vung: v.word,
+          pinyin: v.pinyin || '',
+          nghia_vi: v.meaning || '',
+          ghi_chu: v.note || '',
+          cau_goc: sent.zh || '',
+          dich_cau: sent.vi || ''
+        });
+        saveBtn.disabled = false;
+      }
+    });
+
+    // =========================================================
+    // BOTTOM SHEET TRA TỪ & LƯU VÀO GOOGLE SHEETS
+    // =========================================================
+    function openWordSheet(word, sentenceZh, sentenceVi) {
+      const info = state.wordMap.get(word) || { word, pinyin: '', meaning: '', note: '' };
+      const isSaved = state.savedSet.has(word);
+
+      state.activeSheetData = {
+        word,
+        sentenceZh: sentenceZh || '',
+        sentenceVi: sentenceVi || ''
+      };
+
+      document.getElementById('sheetWord').textContent = word;
+      document.getElementById('sheetPinyin').value = info.pinyin || '';
+      document.getElementById('sheetMeaning').value = info.meaning || '';
+      document.getElementById('sheetNote').value = info.note || '';
+      document.getElementById('sheetStatusBadge').innerHTML = isSaved
+        ? '<span class="tag ok">Đã có trong kho từ</span>'
+        : '<span class="tag">Chưa lưu</span>';
+
+      const ctxBox = document.getElementById('sheetContextBox');
+      if (sentenceZh) {
+        ctxBox.style.display = 'block';
+        document.getElementById('sheetCtxZh').textContent = sentenceZh;
+        document.getElementById('sheetCtxVi').textContent = sentenceVi || '';
+      } else {
+        ctxBox.style.display = 'none';
+      }
+
+      document.getElementById('wordSheetBackdrop').classList.add('open');
+
+      // Nếu từ này chưa có nghĩa sẵn trong bộ từ điển nhanh, tự gọi hỏi AI luôn
+      if (!info.meaning && state.url && state.pin) {
+        triggerDeepLookup();
+      }
+    }
+
+    function closeWordSheet() {
+      document.getElementById('wordSheetBackdrop').classList.remove('open');
+      document.querySelectorAll('.zh-token.active-word').forEach(el => el.classList.remove('active-word'));
+    }
+
+    document.getElementById('btnCloseSheet').addEventListener('click', closeWordSheet);
+    document.getElementById('wordSheetBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'wordSheetBackdrop') closeWordSheet();
+    });
+    document.getElementById('btnSpeakWord').addEventListener('click', () => {
+      if (state.activeSheetData) speakChinese(state.activeSheetData.word);
+    });
+
+    async function triggerDeepLookup() {
+      if (!state.activeSheetData) return;
+      const btn = document.getElementById('btnDeepLookup');
+      btn.disabled = true;
+      btn.textContent = 'Đang hỏi AI...';
+      try {
+        const res = await apiCall('lookup', {
+          word: state.activeSheetData.word,
+          sentence: state.activeSheetData.sentenceZh
+        });
+        const d = res.data || {};
+        if (d.pinyin) document.getElementById('sheetPinyin').value = d.pinyin;
+        if (d.meaning) document.getElementById('sheetMeaning').value = d.meaning;
+        if (d.note) document.getElementById('sheetNote').value = d.note;
+        if (d.sentence_vi && !state.activeSheetData.sentenceVi) {
+          state.activeSheetData.sentenceVi = d.sentence_vi;
+          document.getElementById('sheetCtxVi').textContent = d.sentence_vi;
+        }
+        // Cập nhật cache nhanh để lần sau chạm vào hiện ngay
+        state.wordMap.set(state.activeSheetData.word, {
+          word: state.activeSheetData.word,
+          pinyin: d.pinyin || '',
+          meaning: d.meaning || '',
+          note: d.note || ''
+        });
+      } catch (err) {
+        showToast(err.message, 3500);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ Hỏi sâu AI';
+      }
+    }
+
+    document.getElementById('btnDeepLookup').addEventListener('click', triggerDeepLookup);
+
+    document.getElementById('btnSaveSheetVocab').addEventListener('click', async () => {
+      if (!state.activeSheetData) return;
+      const btn = document.getElementById('btnSaveSheetVocab');
+      btn.disabled = true;
+      btn.textContent = 'Đang lưu...';
+      const ok = await performSaveVocab({
+        tu_vung: state.activeSheetData.word,
+        pinyin: document.getElementById('sheetPinyin').value.trim(),
+        nghia_vi: document.getElementById('sheetMeaning').value.trim(),
+        ghi_chu: document.getElementById('sheetNote').value.trim(),
+        cau_goc: state.activeSheetData.sentenceZh,
+        dich_cau: state.activeSheetData.sentenceVi
+      });
+      btn.disabled = false;
+      btn.textContent = 'Lưu vào kho';
+      if (ok) closeWordSheet();
+    });
+
+    async function performSaveVocab(item) {
+      try {
+        const res = await apiCall('saveVocab', { item });
+        if (res.duplicate) {
+          showToast(res.message || 'Từ này đã có sẵn trong kho rồi.');
+          return true;
+        }
+        if (res.item) {
+          state.vocab.unshift(res.item);
+          localStorage.setItem(LS_KEYS.VOCAB, JSON.stringify(state.vocab));
+          rebuildWordMaps();
+          renderAnalysis();
+          updateDueBadge();
+        }
+        showToast(res.message || 'Đã lưu vào Google Sheets!');
+        return true;
+      } catch (err) {
+        showToast(err.message, 3600);
+        return false;
+      }
+    }
+
+    // =========================================================
+    // LƯU & MỞ LẠI LỊCH SỬ BÀI ĐỌC
+    // =========================================================
+    document.getElementById('btnSaveReading').addEventListener('click', async () => {
+      const d = state.currentAnalysis;
+      if (!d) return;
+      const btn = document.getElementById('btnSaveReading');
+      btn.disabled = true;
+      btn.textContent = 'Đang lưu...';
+      try {
+        const res = await apiCall('saveReading', {
+          item: {
+            tieu_de: (d.rawText || '').slice(0, 32),
+            van_ban_goc: d.rawText || '',
+            ban_dich: d.translation || '',
+            ngu_phap_tu_vung: {
+              sentences: d.sentences || [],
+              vocab: d.vocab || [],
+              grammar: d.grammar || [],
+              words: d.words || []
+            }
+          }
+        });
+        showToast(res.message || 'Đã lưu bài đọc!');
+        loadReadingsHistory(true);
+      } catch (err) {
+        showToast(err.message, 3500);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Lưu bài đọc';
+      }
+    });
+
+    document.getElementById('btnToggleHistory').addEventListener('click', () => {
+      const card = document.getElementById('historyCard');
+      const isHidden = card.style.display === 'none';
+      card.style.display = isHidden ? 'block' : 'none';
+      if (isHidden) {
+        renderHistoryList();
+        if (!state.readings.length && state.url && state.pin) loadReadingsHistory(false);
+      }
+    });
+
+    document.getElementById('btnRefreshHistory').addEventListener('click', () => loadReadingsHistory(false));
+
+    async function loadReadingsHistory(silent) {
+      try {
+        const res = await apiCall('getReadings');
+        state.readings = res.data || [];
+        localStorage.setItem(LS_KEYS.READINGS, JSON.stringify(state.readings));
+        renderHistoryList();
+        if (!silent) showToast('Đã tải danh sách bài đọc.');
+      } catch (err) {
+        if (!silent) showToast(err.message, 3500);
+      }
+    }
+
+    function renderHistoryList() {
+      const box = document.getElementById('historyList');
+      if (!state.readings.length) {
+        box.innerHTML = '<div class="empty-state">Chưa có bài đọc nào được lưu.</div>';
+        return;
+      }
+      box.innerHTML = state.readings.map((r, idx) => `
+        <div class="list-item" style="cursor:pointer;" data-open-ridx="${idx}">
+          <div style="font-weight:600; font-size:15px;">${escapeHtml(r.tieu_de)}</div>
+          <div class="note-text">${escapeHtml(r.ngay_tao)} • Chạm để mở lại</div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('historyList').addEventListener('click', (e) => {
+      const row = e.target.closest('[data-open-ridx]');
+      if (!row) return;
+      const r = state.readings[Number(row.dataset.openRidx)];
+      if (!r) return;
+      const extra = safeJsonParse(r.ngu_phap_tu_vung, {});
+      document.getElementById('inputChinese').value = r.van_ban_goc || '';
+      setCurrentAnalysis({
+        rawText: r.van_ban_goc || '',
+        translation: r.ban_dich || '',
+        sentences: extra.sentences || [],
+        vocab: extra.vocab || [],
+        grammar: extra.grammar || [],
+        words: extra.words || []
+      });
+      document.getElementById('historyCard').style.display = 'none';
+      showToast('Đã mở lại bài đọc!');
+    });
+
+    // =========================================================
+    // CHẾ ĐỘ ÔN TẬP ANKI (LẶP LẠI NGẮT QUÃNG)
+    // =========================================================
+    function getDueCards() {
+      const today = todayYMD();
+      return state.vocab.filter(v => !v.ngay_on_tiep || v.ngay_on_tiep <= today);
+    }
+
+    function updateDueBadge() {
+      const dueCount = getDueCards().length;
+      const badge = document.getElementById('navDueBadge');
+      badge.textContent = dueCount > 99 ? '99+' : String(dueCount);
+      badge.style.display = dueCount > 0 ? 'inline-block' : 'none';
+      document.getElementById('statDue').textContent = dueCount;
+      document.getElementById('statTotal').textContent = state.vocab.length;
+      document.getElementById('statDone').textContent = state.ankiDoneCount;
+    }
+
+    function buildAnkiQueue() {
+      const due = getDueCards();
+      state.ankiQueue = state.ankiPracticeAll ? [...state.vocab] : [...due];
+      state.ankiFlipped = false;
+      updateDueBadge();
+    }
+
+    function previewIntervalDays(card, q) {
+      const reps = Number(card.so_lan_nho) || 0;
+      const interval = Number(card.khoang_ngay) || 0;
+      const ease = Number(card.he_so_de) || 2.5;
+      if (q === 1) return 'Ôn lại ngay';
+      if (q === 2) return (reps === 0 ? 1 : Math.max(1, Math.round(interval * 1.2))) + ' ngày';
+      if (q === 3) {
+        if (reps === 0) return '1 ngày';
+        if (reps === 1) return '3 ngày';
+        return Math.max(1, Math.round(interval * ease)) + ' ngày';
+      }
+      if (q === 4) {
+        if (reps === 0) return '4 ngày';
+        return Math.max(2, Math.round(interval * ease * 1.3)) + ' ngày';
+      }
+      return '';
+    }
+
+    function renderAnki() {
+      updateDueBadge();
+      const arena = document.getElementById('ankiArena');
+
+      if (!state.vocab.length) {
+        arena.innerHTML = `
+          <div class="card empty-state">
+            <div style="font-size:32px; margin-bottom:8px;">📭</div>
+            Kho từ của bạn đang trống.<br>Hãy sang tab <b>Đọc & Dịch</b>, chạm vào từ muốn học và bấm <b>Lưu vào kho</b> nhé!
+          </div>`;
+        return;
+      }
+
+      if (!state.ankiQueue.length) {
+        arena.innerHTML = `
+          <div class="card empty-state">
+            <div style="font-size:36px; margin-bottom:8px;">🎉</div>
+            <div style="font-size:17px; font-weight:700; color:var(--text); margin-bottom:6px;">
+              Hoàn thành mục tiêu hôm nay!
+            </div>
+            <div>Bạn đã ôn hết các thẻ đến hạn. Ngày mai app sẽ tự lọc ra thẻ mới cần ôn.</div>
+            <button class="btn-outline" style="margin-top:14px;" id="btnPracticeAll">Ôn thêm toàn bộ kho (${state.vocab.length} từ)</button>
+          </div>`;
+        document.getElementById('btnPracticeAll').addEventListener('click', () => {
+          state.ankiPracticeAll = true;
+          buildAnkiQueue();
+          renderAnki();
+        });
+        return;
+      }
+
+      const card = state.ankiQueue[0];
+      const showCtxFront = document.getElementById('chkShowCtxFront').checked;
+
+      if (!state.ankiFlipped) {
+        arena.innerHTML = `
+          <div class="flashcard" id="flashcardBox">
+            <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">Còn ${state.ankiQueue.length} thẻ</div>
+            <div class="fc-word">${escapeHtml(card.tu_vung)}</div>
+            <button class="icon-btn" id="btnAnkiSpeak" style="margin-bottom:10px;">🔊 Nghe phát âm</button>
+            ${showCtxFront && card.cau_goc ? `
+              <div class="fc-context">
+                <div class="zh-ctx">${escapeHtml(card.cau_goc)}</div>
+              </div>` : ''}
+            <div style="margin-top:20px; font-size:13px; color:var(--muted);">Chạm vào thẻ để lật xem đáp án</div>
+          </div>
+          <div class="btn-row" style="margin-top:14px;">
+            <button class="btn-primary btn-block" id="btnRevealCard">Hiện đáp án</button>
+          </div>
+        `;
+        document.getElementById('btnAnkiSpeak').addEventListener('click', (e) => {
+          e.stopPropagation();
+          speakChinese(card.tu_vung);
+        });
+        const reveal = () => { state.ankiFlipped = true; renderAnki(); };
+        document.getElementById('flashcardBox').addEventListener('click', reveal);
+        document.getElementById('btnRevealCard').addEventListener('click', reveal);
+      } else {
+        arena.innerHTML = `
+          <div class="flashcard" style="cursor:default;">
+            <div class="fc-word">${escapeHtml(card.tu_vung)}</div>
+            <div class="fc-pinyin">${escapeHtml(card.pinyin)}</div>
+            <button class="icon-btn" id="btnAnkiSpeakBack" style="margin-bottom:12px;">🔊 Nghe phát âm</button>
+            <div class="fc-meaning">${escapeHtml(card.nghia_vi || '(Chưa có nghĩa)')}</div>
+            ${card.ghi_chu ? `<div class="fc-note">${escapeHtml(card.ghi_chu)}</div>` : ''}
+            ${card.cau_goc ? `
+              <div class="fc-context">
+                <div class="zh-ctx">${escapeHtml(card.cau_goc)}</div>
+                ${card.dich_cau ? `<div class="vi-ctx">${escapeHtml(card.dich_cau)}</div>` : ''}
+              </div>` : ''}
+          </div>
+          <div class="anki-buttons">
+            <button class="anki-btn q1" data-q="1"><span>Quên</span><small>${previewIntervalDays(card, 1)}</small></button>
+            <button class="anki-btn q2" data-q="2"><span>Khó</span><small>${previewIntervalDays(card, 2)}</small></button>
+            <button class="anki-btn q3" data-q="3"><span>Tốt</span><small>${previewIntervalDays(card, 3)}</small></button>
+            <button class="anki-btn q4" data-q="4"><span>Dễ</span><small>${previewIntervalDays(card, 4)}</small></button>
+          </div>
+        `;
+        document.getElementById('btnAnkiSpeakBack').addEventListener('click', () => speakChinese(card.tu_vung));
+        arena.querySelectorAll('[data-q]').forEach(btn => {
+          btn.addEventListener('click', () => rateAnkiCard(card, Number(btn.dataset.q)));
+        });
+      }
+    }
+
+    async function rateAnkiCard(card, quality) {
+      // Cập nhật mượt trên màn hình ngay lập tức
+      state.ankiQueue.shift();
+      if (quality === 1) {
+        // Nếu quên thì đẩy lại xuống cuối phiên hôm nay để lặp lại
+        state.ankiQueue.push(card);
+      } else {
+        state.ankiDoneCount += 1;
+      }
+      state.ankiFlipped = false;
+      renderAnki();
+
+      // Đồng bộ âm thầm lên Google Sheets
+      try {
+        const res = await apiCall('reviewVocab', { id: card.id, quality });
+        if (res.data) {
+          const target = state.vocab.find(v => v.id === card.id);
+          if (target) {
+            target.so_lan_nho = res.data.so_lan_nho;
+            target.khoang_ngay = res.data.khoang_ngay;
+            target.he_so_de = res.data.he_so_de;
+            target.ngay_on_tiep = res.data.ngay_on_tiep;
+            localStorage.setItem(LS_KEYS.VOCAB, JSON.stringify(state.vocab));
+            updateDueBadge();
+          }
+        }
+      } catch (err) {
+        showToast('Chưa lưu được kết quả lên Sheets: ' + err.message, 3800);
+      }
+    }
+
+    document.getElementById('chkShowCtxFront').addEventListener('change', renderAnki);
+    document.getElementById('btnSyncAnki').addEventListener('click', async () => {
+      await syncVocabFromSheets(false);
+      state.ankiPracticeAll = false;
+      buildAnkiQueue();
+      renderAnki();
+    });
+
+    // =========================================================
+    // KHO TỪ & CÀI ĐẶT
+    // =========================================================
+    function renderVocabBank() {
+      const box = document.getElementById('vocabBankList');
+      const kw = document.getElementById('searchVocab').value.trim().toLowerCase();
+      const today = todayYMD();
+
+      let items = state.vocab.filter(v => {
+        if (state.vocabFilter === 'due' && v.ngay_on_tiep && v.ngay_on_tiep > today) return false;
+        if (state.vocabFilter === 'new' && Number(v.so_lan_nho) > 0) return false;
+        if (!kw) return true;
+        return (v.tu_vung || '').toLowerCase().includes(kw) ||
+               (v.pinyin || '').toLowerCase().includes(kw) ||
+               (v.nghia_vi || '').toLowerCase().includes(kw);
+      });
+
+      if (!items.length) {
+        box.innerHTML = '<div class="empty-state">Không có từ vựng nào khớp bộ lọc.</div>';
+        return;
+      }
+
+      box.innerHTML = items.map(v => {
+        const isDue = !v.ngay_on_tiep || v.ngay_on_tiep <= today;
+        return `
+          <div class="list-item">
+            <div class="item-head">
+              <div>
+                <span class="zh-word">${escapeHtml(v.tu_vung)}</span>
+                <span class="pinyin" style="margin-left:6px;">${escapeHtml(v.pinyin)}</span>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <button class="icon-btn" data-bank-speak="${escapeHtml(v.tu_vung)}">🔊</button>
+                <button class="icon-btn" style="color:#b91c1c;" data-bank-del="${escapeHtml(v.id)}">Xóa</button>
+              </div>
+            </div>
+            <div class="meaning">${escapeHtml(v.nghia_vi)}</div>
+            ${v.cau_goc ? `<div class="note-text"><b>Câu:</b> ${escapeHtml(v.cau_goc)}</div>` : ''}
+            <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="tag ${isDue ? 'due' : 'ok'}">${isDue ? 'Đến hạn ôn' : 'Ôn lại: ' + escapeHtml(v.ngay_on_tiep)}</span>
+              <span class="tag">Nhớ liên tiếp: ${Number(v.so_lan_nho) || 0}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('searchVocab').addEventListener('input', renderVocabBank);
+    document.querySelectorAll('#vocabFilterTabs .pill').forEach(p => {
+      p.addEventListener('click', () => {
+        document.querySelectorAll('#vocabFilterTabs .pill').forEach(x => x.classList.remove('active'));
+        p.classList.add('active');
+        state.vocabFilter = p.dataset.filter;
+        renderVocabBank();
+      });
+    });
+
+    document.getElementById('vocabBankList').addEventListener('click', async (e) => {
+      const spk = e.target.closest('[data-bank-speak]');
+      if (spk) { speakChinese(spk.dataset.bankSpeak); return; }
+
+      const del = e.target.closest('[data-bank-del]');
+      if (del) {
+        const id = del.dataset.bankDel;
+        if (!confirm('Xóa từ này khỏi kho Google Sheets?')) return;
+        del.disabled = true;
+        try {
+          await apiCall('deleteVocab', { id });
+          state.vocab = state.vocab.filter(v => v.id !== id);
+          localStorage.setItem(LS_KEYS.VOCAB, JSON.stringify(state.vocab));
+          rebuildWordMaps();
+          renderVocabBank();
+          renderAnalysis();
+          updateDueBadge();
+          showToast('Đã xóa từ khỏi kho.');
+        } catch (err) {
+          showToast(err.message, 3500);
+          del.disabled = false;
+        }
+      }
+    });
+
+    async function syncVocabFromSheets(silent = true) {
+      try {
+        const res = await apiCall('getVocab');
+        state.vocab = res.data || [];
+        localStorage.setItem(LS_KEYS.VOCAB, JSON.stringify(state.vocab));
+        rebuildWordMaps();
+        updateDueBadge();
+        renderVocabBank();
+        renderAnalysis();
+        updateConnectionUI('ok', `Đã kết nối (${state.vocab.length} từ)`);
+        if (!silent) showToast(`Đã đồng bộ ${state.vocab.length} từ từ Google Sheets.`);
+      } catch (err) {
+        updateConnectionUI('err', 'Lỗi kết nối');
+        if (!silent) showToast(err.message, 3800);
+      }
+    }
+
+    document.getElementById('btnSyncVocab').addEventListener('click', () => syncVocabFromSheets(false));
+
+    document.getElementById('btnSaveConfig').addEventListener('click', async () => {
+      const url = document.getElementById('cfgUrl').value.trim();
+      const pin = document.getElementById('cfgPin').value.trim();
+      if (!url || !pin) {
+        showToast('Hãy nhập đủ cả đường link /exec và mã PIN nhé.');
+        return;
+      }
+      state.url = url;
+      state.pin = pin;
+      localStorage.setItem(LS_KEYS.URL, url);
+      localStorage.setItem(LS_KEYS.PIN, pin);
+
+      const btn = document.getElementById('btnSaveConfig');
+      btn.disabled = true;
+      btn.textContent = 'Đang kiểm tra kết nối...';
+      try {
+        const res = await apiCall('ping');
+        updateConnectionUI('ok', `Đã kết nối (${res.vocabCount} từ)`);
+        showToast('Kết nối thành công! Đang đồng bộ kho từ...');
+        await syncVocabFromSheets(true);
+      } catch (err) {
+        updateConnectionUI('err', 'Sai PIN hoặc link');
+        showToast(err.message, 4200);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Lưu & Kiểm tra kết nối';
+      }
+    });
+
+    // =========================================================
+    // KHỞI ĐỘNG ỨNG DỤNG
+    // =========================================================
+    (function init() {
+      document.getElementById('cfgUrl').value = state.url;
+      document.getElementById('cfgPin').value = state.pin;
+      rebuildWordMaps();
+      updateDueBadge();
+      if (state.currentAnalysis) {
+        document.getElementById('inputChinese').value = state.currentAnalysis.rawText || '';
+        renderAnalysis();
+      }
+      if (state.url && state.pin) {
+        updateConnectionUI('ok', 'Đang đồng bộ...');
+        syncVocabFromSheets(true);
+      } else {
+        updateConnectionUI('', 'Chưa kết nối');
+      }
+    })();
+  </script>
+</body>
+</html>
