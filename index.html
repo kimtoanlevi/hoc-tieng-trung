@@ -121,7 +121,7 @@
       gap: 8px;
     }
 
-    textarea, input[type="text"], input[type="password"], input[type="url"], select {
+    textarea, input[type="text"], input[type="password"], input[type="url"], input[type="number"], select {
       width: 100%;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -179,6 +179,89 @@
     .btn-sm { padding: 7px 11px; font-size: 13px; border-radius: 8px; }
     .btn-block { width: 100%; }
 
+    /* Mode switcher (Đọc truyện / Dán đoạn văn) */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #e5e7eb;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .mode-btn {
+      background: transparent;
+      color: #4b5563;
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .mode-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    /* Thanh tiến trình đọc sách */
+    .book-progress-bar {
+      width: 100%;
+      height: 7px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 10px;
+    }
+    .book-progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+      width: 0%;
+    }
+    .book-jump-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .book-jump-row input {
+      width: 92px;
+      padding: 7px 10px;
+      font-size: 14px;
+    }
+    .book-raw-preview {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #f9fafb;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      color: #374151;
+      white-space: pre-line;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+    .book-bottom-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .sync-hint-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--blue-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #1e40af;
+      display: none;
+    }
+
     .sub-tabs {
       display: flex;
       gap: 6px;
@@ -228,6 +311,16 @@
       color: var(--primary);
       opacity: 0.9;
       font-weight: 500;
+      word-break: break-word;
+    }
+
+    .orig-line {
+      margin-top: 5px;
+      font-size: 13px;
+      color: var(--muted);
+      padding: 5px 9px;
+      background: #f3f4f6;
+      border-radius: 7px;
       word-break: break-word;
     }
 
@@ -571,7 +664,66 @@
 
     <!-- ==================== TAB 1: ĐỌC & DỊCH ==================== -->
     <section class="tab-pane active" id="tab-read">
-      <div class="card">
+
+      <!-- Bộ chuyển đổi chế độ đọc -->
+      <div class="mode-switch">
+        <button class="mode-btn active" id="modeBook" type="button">📚 Đọc truyện (.txt)</button>
+        <button class="mode-btn" id="modePaste" type="button">📋 Dán đoạn văn lẻ</button>
+      </div>
+
+      <!-- CHẾ ĐỘ A: ĐỌC TRUYỆN TỪ FILE .TXT -->
+      <div class="card" id="bookCard">
+        <div class="card-title">
+          <span id="bookTitle">Chưa chọn file truyện (.txt)</span>
+          <button class="btn-outline btn-sm" id="btnPickBook" type="button">Chọn file .txt</button>
+          <input type="file" id="bookFileInput" accept=".txt,text/plain" style="display:none;" />
+        </div>
+
+        <div id="bookEmptyArea" style="font-size:14px; color:var(--muted);">
+          Chọn file <b>TamQuoc.txt</b> (hoặc truyện chữ Hán bất kỳ) từ máy / ứng dụng Tệp trên iPad. App sẽ tự bỏ phần tiếng Anh đầu file, cắt gọn <b>150–250 chữ/đoạn</b> không cắt ngang câu và lưu tiến trình lên Google Sheets.
+          <div class="sync-hint-box" id="bookRemoteHint"></div>
+        </div>
+
+        <div id="bookInfoArea" style="display:none;">
+          <div style="display:flex; align-items:center; justify-content:space-between; font-size:13px; color:var(--muted); gap:8px; flex-wrap:wrap;">
+            <span id="bookProgressText">Đoạn 1 / 1 (0%)</span>
+            <span id="bookSyncStatus" style="font-size:12px;"></span>
+          </div>
+          <div class="book-progress-bar">
+            <div class="book-progress-fill" id="bookProgressFill"></div>
+          </div>
+
+          <div class="sync-hint-box" id="bookSyncBanner"></div>
+
+          <label style="display:flex; align-items:flex-start; gap:8px; font-size:13px; font-weight:600; cursor:pointer; margin:10px 0;">
+            <input type="checkbox" id="chkModernize" checked style="margin-top:3px;" />
+            <span>Chuyển văn cổ / Phồn thể sang bạch thoại hiện đại (Giản thể) khi dịch</span>
+          </label>
+
+          <div class="btn-row">
+            <button class="btn-secondary" id="btnPrevChunk" type="button">← Đoạn trước</button>
+            <button class="btn-primary" id="btnAnalyzeChunk" type="button" style="flex:1;">Đọc & Dịch đoạn này</button>
+            <button class="btn-blue" id="btnNextChunk" type="button">Đoạn tiếp →</button>
+          </div>
+
+          <div class="book-jump-row">
+            <span style="font-size:13px; color:var(--muted);">Nhảy tới đoạn:</span>
+            <input type="number" id="inputJumpChunk" min="1" placeholder="Số đoạn" />
+            <button class="btn-outline btn-sm" id="btnJumpChunk" type="button">Đi tới</button>
+            <button class="btn-outline btn-sm" id="btnReanalyzeChunk" type="button" title="Gọi Gemini dịch lại đoạn này">Dịch lại</button>
+          </div>
+
+          <div class="progress-box" id="bookProgressMsg"></div>
+
+          <details style="margin-top:10px;">
+            <summary>Xem nhanh văn bản thô của đoạn hiện tại</summary>
+            <div class="book-raw-preview" id="bookRawPreview"></div>
+          </details>
+        </div>
+      </div>
+
+      <!-- CHẾ ĐỘ B: DÁN ĐOẠN VĂN LẺ -->
+      <div class="card" id="pasteCard" style="display:none;">
         <div class="card-title">
           <span>Dán đoạn văn tiếng Trung</span>
           <button class="btn-outline btn-sm" id="btnToggleHistory">Lịch sử bài đọc</button>
@@ -608,7 +760,7 @@
         <div id="historyList"></div>
       </div>
 
-      <!-- Kết quả phân tích -->
+      <!-- KẾT QUẢ PHÂN TÍCH (DÙNG CHUNG CHO CẢ 2 CHẾ ĐỘ) -->
       <div id="analysisSection" style="display:none;">
         <div class="card" style="padding:12px 16px;">
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
@@ -618,6 +770,9 @@
               </label>
               <label style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600; cursor:pointer;">
                 <input type="checkbox" id="chkBilingual" checked /> Hiện dịch từng câu
+              </label>
+              <label id="wrapShowOrig" style="display:none; align-items:center; gap:6px; font-size:13px; font-weight:600; cursor:pointer;">
+                <input type="checkbox" id="chkShowOrig" /> Hiện nguyên tác cổ
               </label>
             </div>
             <div style="display:flex; gap:6px;">
@@ -638,6 +793,13 @@
             Chạm vào bất kỳ từ tiếng Trung nào để xem nghĩa và lưu vào kho. Từ nền vàng là từ bạn đã lưu trước đó.
           </div>
           <div id="readerContent"></div>
+
+          <!-- Thanh chuyển đoạn cuối bài đọc (chỉ hiện ở chế độ Đọc truyện) -->
+          <div class="book-bottom-nav" id="bookBottomNav" style="display:none;">
+            <button class="btn-secondary" id="btnPrevChunkBottom" type="button">← Đoạn trước</button>
+            <span id="bottomChunkCounter" style="font-size:13px; font-weight:700; color:var(--muted);">1 / 1</span>
+            <button class="btn-primary" id="btnNextChunkBottom" type="button">Đoạn tiếp →</button>
+          </div>
         </div>
 
         <div class="card" id="sub-translation" style="display:none;">
@@ -812,7 +974,11 @@
       READINGS: 'zh_app_readings',
       VOICE: 'zh_app_voice_uri',
       RATE: 'zh_app_voice_rate',
-      SHOW_PINYIN: 'zh_app_show_pinyin'
+      SHOW_PINYIN: 'zh_app_show_pinyin',
+      SHOW_ORIG: 'zh_app_show_orig',
+      READ_MODE: 'zh_app_read_mode',
+      ACTIVE_BOOK_ID: 'zh_app_active_book_id',
+      MODERNIZE: 'zh_app_book_modernize'
     };
 
     const state = {
@@ -821,9 +987,16 @@
       voiceURI: localStorage.getItem(LS_KEYS.VOICE) || '',
       rate: Number(localStorage.getItem(LS_KEYS.RATE)) || 0.88,
       showPinyin: localStorage.getItem(LS_KEYS.SHOW_PINYIN) !== 'false',
+      showOrig: localStorage.getItem(LS_KEYS.SHOW_ORIG) === 'true',
+      readMode: localStorage.getItem(LS_KEYS.READ_MODE) || 'book',
+      modernize: localStorage.getItem(LS_KEYS.MODERNIZE) !== 'false',
       vocab: safeJsonParse(localStorage.getItem(LS_KEYS.VOCAB), []),
       readings: safeJsonParse(localStorage.getItem(LS_KEYS.READINGS), []),
       currentAnalysis: safeJsonParse(localStorage.getItem(LS_KEYS.CURRENT), null),
+      // Trạng thái đọc sách (.txt)
+      activeBook: null, // { book_id, ten_sach, chunks: [], currentIndex: 0 }
+      remoteBooks: [],  // đồng bộ từ trang Books trên Google Sheets
+      bookBusy: false,
       wordMap: new Map(),
       savedSet: new Set(),
       activeSheetData: null,
@@ -839,7 +1012,69 @@
       : null;
 
     // =========================================================
-    // TIỆN ÍCH CHUNG & BỘ CHỌN GIỌNG ĐỌC THÔNG MINH (HƯỚNG 1)
+    // INDEXEDDB: LƯU TRỌN FILE TRUYỆN & CACHE ĐOẠN ĐÃ DỊCH TRÊN IPAD
+    // =========================================================
+    const IDB_NAME = 'zh_reader_books_db';
+    const IDB_VER = 1;
+    let idbPromise = null;
+
+    function openBookDB() {
+      if (idbPromise) return idbPromise;
+      idbPromise = new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) {
+          reject(new Error('Trình duyệt không hỗ trợ IndexedDB.'));
+          return;
+        }
+        const req = indexedDB.open(IDB_NAME, IDB_VER);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('books')) {
+            db.createObjectStore('books', { keyPath: 'book_id' });
+          }
+          if (!db.objectStoreNames.contains('chunkCache')) {
+            db.createObjectStore('chunkCache', { keyPath: 'key' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      return idbPromise;
+    }
+
+    async function idbPut(storeName, value) {
+      try {
+        const db = await openBookDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readwrite');
+          tx.objectStore(storeName).put(value);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch {
+        return false;
+      }
+    }
+
+    async function idbGet(storeName, key) {
+      try {
+        const db = await openBookDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readonly');
+          const req = tx.objectStore(storeName).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    function chunkCacheKey(bookId, idx, modernize) {
+      return `${bookId}::${idx}::${modernize ? 'm1' : 'm0'}`;
+    }
+
+    // =========================================================
+    // TIỆN ÍCH CHUNG & BỘ CHỌN GIỌNG ĐỌC THÔNG MINH
     // =========================================================
     function safeJsonParse(str, fallback) {
       try { return str ? JSON.parse(str) : fallback; } catch { return fallback; }
@@ -876,12 +1111,10 @@
       const lang = String(v.lang || '').toLowerCase().replace('_', '-');
       let score = 0;
 
-      // Ưu tiên tiếng Trung phổ thông (zh-CN) cho văn bản giản thể
       if (lang === 'zh-cn' || lang.startsWith('zh-hans') || lang.startsWith('cmn-hans')) score += 25;
       else if (lang === 'zh-tw' || lang.startsWith('zh-hant')) score += 12;
       else if (lang.startsWith('zh')) score += 5;
 
-      // Ưu tiên mạnh các giọng chất lượng cao (Natural / Premium / Enhanced / Google)
       if (name.includes('natural') || name.includes('neural')) score += 110;
       if (name.includes('online')) score += 20;
       if (name.includes('premium')) score += 100;
@@ -889,16 +1122,12 @@
       if (name.includes('google')) score += 80;
       if (name.includes('siri')) score += 60;
 
-      // Các tên giọng phổ thông quen thuộc nghe tự nhiên
       if (/(xiaoxiao|yunxi|xiaoyi|yunjian|tingting|ting-ting|lili|meijia|sinji)/i.test(name)) {
         score += 35;
       }
-
-      // Hạ điểm các giọng nén đời cũ nghe giống robot
       if (/(compact|espeak|eloquence|novelty|robot)/i.test(name)) {
         score -= 60;
       }
-
       return score;
     }
 
@@ -1008,7 +1237,7 @@
     }
 
     // =========================================================
-    // CHUYỂN TAB CHÍNH & TAB PHỤ
+    // CHUYỂN TAB CHÍNH, TAB PHỤ & CHẾ ĐỘ ĐỌC
     // =========================================================
     function switchTab(tabName) {
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
@@ -1024,6 +1253,23 @@
         populateVoiceSelect();
       }
     }
+
+    function switchReadMode(mode) {
+      state.readMode = mode;
+      localStorage.setItem(LS_KEYS.READ_MODE, mode);
+      document.getElementById('modeBook').classList.toggle('active', mode === 'book');
+      document.getElementById('modePaste').classList.toggle('active', mode === 'paste');
+      document.getElementById('bookCard').style.display = mode === 'book' ? 'block' : 'none';
+      document.getElementById('pasteCard').style.display = mode === 'paste' ? 'block' : 'none';
+      if (mode === 'book') {
+        document.getElementById('historyCard').style.display = 'none';
+      }
+      renderBookControls();
+      renderAnalysis();
+    }
+
+    document.getElementById('modeBook').addEventListener('click', () => switchReadMode('book'));
+    document.getElementById('modePaste').addEventListener('click', () => switchReadMode('paste'));
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -1043,7 +1289,405 @@
     });
 
     // =========================================================
-    // TÁCH ĐOẠN VĂN DÀI & PHÂN TÍCH BẰNG GEMINI
+    // ĐỌC TRUYỆN TỪ FILE .TXT (TỰ BỎ GUTENBERG + CẮT 150-250 CHỮ TRỌN CÂU)
+    // =========================================================
+    function makeBookId(filename) {
+      const base = String(filename || 'book')
+        .toLowerCase()
+        .replace(/[^a-z0-9\u4e00-\u9fff]+/g, '_')
+        .replace(/^_|_$/g, '');
+      return 'b_' + (base.slice(0, 40) || 'default');
+    }
+
+    async function readFileTextSmart(file) {
+      const buffer = await file.arrayBuffer();
+      let text = new TextDecoder('utf-8').decode(buffer);
+      const badMatches = text.match(/\uFFFD/g);
+      if (badMatches && badMatches.length > 5) {
+        try {
+          text = new TextDecoder('gb18030').decode(buffer);
+        } catch {
+          try { text = new TextDecoder('gbk').decode(buffer); } catch {}
+        }
+      }
+      return text.replace(/^\uFEFF/, '');
+    }
+
+    function cleanBookText(raw) {
+      let text = String(raw || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+
+      // Tự động bỏ phần giới thiệu bản quyền tiếng Anh đầu/cuối của Project Gutenberg
+      const startMatch = text.match(/\*\*\*\s*START OF (?:THE|THIS) PROJECT GUTENBERG EBOOK[^\n]*\*\*\*/i);
+      if (startMatch) {
+        text = text.slice(startMatch.index + startMatch[0].length);
+      }
+      const endMatch = text.match(/\*\*\*\s*END OF (?:THE|THIS) PROJECT GUTENBERG EBOOK[^\n]*\*\*\*/i);
+      if (endMatch) {
+        text = text.slice(0, endMatch.index);
+      }
+
+      // Bỏ các dòng ghi chú tiếng Anh thừa (như Produced by...) trước dòng chữ Hán đầu tiên
+      const lines = text.split('\n');
+      const firstZhIdx = lines.findIndex(l => /[\u4e00-\u9fff]/.test(l));
+      if (firstZhIdx > 0 && firstZhIdx < 45) {
+        text = lines.slice(firstZhIdx).join('\n');
+      }
+
+      return text.trim();
+    }
+
+    function normalizeBookParagraphs(text) {
+      const rawLines = text.split('\n');
+      const paragraphs = [];
+      let current = '';
+
+      for (let i = 0; i < rawLines.length; i++) {
+        const raw = rawLines[i];
+        const trimmed = raw.trim();
+        if (!trimmed) {
+          if (current) { paragraphs.push(current); current = ''; }
+          continue;
+        }
+        const startsIndented = /^[\u3000\s]{2,}/.test(raw);
+        const isHeading = /^第[零一二三四五六七八九十百千万兩两0-9]+[回章节卷]/.test(trimmed);
+
+        if (!current) {
+          current = trimmed;
+        } else if (
+          startsIndented ||
+          isHeading ||
+          /[。！？!?：；….”’」』）\)]$/.test(current) ||
+          current.length < 25
+        ) {
+          paragraphs.push(current);
+          current = trimmed;
+        } else {
+          // Dòng bị ngắt cứng giữa câu (kiểu Project Gutenberg) -> nối liền để không đứt câu
+          current += trimmed;
+        }
+      }
+      if (current) paragraphs.push(current);
+      return paragraphs;
+    }
+
+    function splitBookIntoChunks(rawText, minLen = 150, maxLen = 250) {
+      const cleaned = cleanBookText(rawText);
+      const paragraphs = normalizeBookParagraphs(cleaned);
+      const chunks = [];
+      let buf = '';
+
+      const flush = () => {
+        if (buf.trim()) {
+          chunks.push(buf.trim());
+          buf = '';
+        }
+      };
+
+      for (const para of paragraphs) {
+        // Nếu đoạn dài hơn 250 chữ, chỉ cắt tại dấu kết thúc câu trọn vẹn
+        const parts = para.length > maxLen
+          ? (para.match(/[^。！？!?\n]+(?:[。！？!?]+[”’」』）\)]*|$)/g) || [para]).map(s => s.trim()).filter(Boolean)
+          : [para];
+
+        const isSplitPara = parts.length > 1;
+
+        for (let i = 0; i < parts.length; i++) {
+          const part = parts[i];
+          const sep = (isSplitPara && i > 0) ? '' : '\n';
+
+          if (!buf) {
+            buf = part;
+          } else if (buf.length + part.length + sep.length <= maxLen) {
+            buf += sep + part;
+          } else if (buf.length < minLen && buf.length + part.length <= maxLen + 70) {
+            // Đoạn đang hơi ngắn (<150 chữ), nối thêm câu tiếp theo nếu không vượt quá ~320 chữ
+            buf += sep + part;
+            flush();
+          } else {
+            flush();
+            buf = part;
+          }
+        }
+      }
+      flush();
+      return chunks;
+    }
+
+    function getPrevContext(chunks, idx) {
+      if (!Array.isArray(chunks) || idx <= 0) return '';
+      const prev = String(chunks[idx - 1] || '').trim();
+      return prev.length > 140 ? prev.slice(-140) : prev;
+    }
+
+    function renderBookControls() {
+      const book = state.activeBook;
+      const titleEl = document.getElementById('bookTitle');
+      const emptyArea = document.getElementById('bookEmptyArea');
+      const infoArea = document.getElementById('bookInfoArea');
+      const remoteHint = document.getElementById('bookRemoteHint');
+      const syncBanner = document.getElementById('bookSyncBanner');
+      const bottomNav = document.getElementById('bookBottomNav');
+
+      if (!book || !Array.isArray(book.chunks) || !book.chunks.length) {
+        titleEl.textContent = 'Chưa chọn file truyện (.txt)';
+        emptyArea.style.display = 'block';
+        infoArea.style.display = 'none';
+        bottomNav.style.display = 'none';
+
+        if (state.remoteBooks.length) {
+          const latest = state.remoteBooks[state.remoteBooks.length - 1];
+          remoteHint.style.display = 'block';
+          remoteHint.innerHTML = `Tiến trình đang lưu trên Sheets: <b>${escapeHtml(latest.ten_sach)}</b> — <b>Đoạn ${latest.doan_hien_tai}/${latest.tong_so_doan}</b>. Chọn lại đúng file này trên iPad để nhảy thẳng về đúng chỗ cũ.`;
+        } else {
+          remoteHint.style.display = 'none';
+        }
+        return;
+      }
+
+      const total = book.chunks.length;
+      const cur1 = book.currentIndex + 1;
+      const pct = Math.round((cur1 / total) * 1000) / 10;
+
+      titleEl.textContent = book.ten_sach;
+      emptyArea.style.display = 'none';
+      infoArea.style.display = 'block';
+
+      document.getElementById('bookProgressText').textContent = `Đoạn ${cur1} / ${total} (${pct}%)`;
+      document.getElementById('bookProgressFill').style.width = `${Math.min(100, (cur1 / total) * 100)}%`;
+      document.getElementById('inputJumpChunk').max = String(total);
+      document.getElementById('inputJumpChunk').placeholder = `1 - ${total}`;
+      document.getElementById('bookRawPreview').textContent = book.chunks[book.currentIndex] || '';
+
+      const atStart = book.currentIndex <= 0;
+      const atEnd = book.currentIndex >= total - 1;
+
+      document.getElementById('btnPrevChunk').disabled = state.bookBusy || atStart;
+      document.getElementById('btnNextChunk').disabled = state.bookBusy || atEnd;
+      document.getElementById('btnAnalyzeChunk').disabled = state.bookBusy;
+      document.getElementById('btnReanalyzeChunk').disabled = state.bookBusy;
+
+      document.getElementById('btnPrevChunkBottom').disabled = state.bookBusy || atStart;
+      document.getElementById('btnNextChunkBottom').disabled = state.bookBusy || atEnd;
+      document.getElementById('bottomChunkCounter').textContent = `Đoạn ${cur1} / ${total}`;
+      bottomNav.style.display = (state.readMode === 'book' && state.currentAnalysis) ? 'flex' : 'none';
+
+      // Kiểm tra xem Google Sheets có lưu vị trí khác (VD: vừa đọc trên thiết bị khác) không
+      const remoteMatch = state.remoteBooks.find(b => b.book_id === book.book_id);
+      if (remoteMatch && remoteMatch.doan_hien_tai && remoteMatch.doan_hien_tai !== cur1 && remoteMatch.doan_hien_tai <= total) {
+        syncBanner.style.display = 'block';
+        syncBanner.innerHTML = `
+          Trên Google Sheets đang lưu ở <b>Đoạn ${remoteMatch.doan_hien_tai}/${total}</b> (máy này đang ở Đoạn ${cur1}).
+          <button class="btn-blue btn-sm" id="btnApplyRemotePos" style="margin-top:6px; display:block;">Nhảy tới Đoạn ${remoteMatch.doan_hien_tai}</button>
+        `;
+        document.getElementById('btnApplyRemotePos').addEventListener('click', () => {
+          goToBookChunk(remoteMatch.doan_hien_tai - 1, true);
+        });
+      } else {
+        syncBanner.style.display = 'none';
+      }
+    }
+
+    async function saveBookProgressEverywhere() {
+      const book = state.activeBook;
+      if (!book) return;
+
+      await idbPut('books', book);
+      localStorage.setItem(LS_KEYS.ACTIVE_BOOK_ID, book.book_id);
+
+      const syncLabel = document.getElementById('bookSyncStatus');
+      if (!state.url || !state.pin) {
+        syncLabel.textContent = 'Đã lưu trên máy';
+        return;
+      }
+
+      syncLabel.textContent = 'Đang lưu Sheets...';
+      try {
+        const res = await apiCall('saveBookProgress', {
+          item: {
+            book_id: book.book_id,
+            ten_sach: book.ten_sach,
+            doan_hien_tai: book.currentIndex + 1,
+            tong_so_doan: book.chunks.length,
+            doan_trich: (book.chunks[book.currentIndex] || '').slice(0, 60)
+          }
+        });
+        if (res.data) {
+          const idx = state.remoteBooks.findIndex(b => b.book_id === book.book_id);
+          if (idx >= 0) state.remoteBooks[idx] = res.data;
+          else state.remoteBooks.push(res.data);
+        }
+        syncLabel.textContent = '✓ Đã đồng bộ Sheets';
+        renderBookControls();
+      } catch {
+        syncLabel.textContent = 'Đã lưu trên máy (chưa đồng bộ Sheets)';
+      }
+    }
+
+    async function loadBookFromFile(file) {
+      if (!file) return;
+      const prog = document.getElementById('bookProgressMsg');
+      prog.style.display = 'block';
+      prog.textContent = 'Đang đọc và chia đoạn file truyện...';
+
+      try {
+        const text = await readFileTextSmart(file);
+        const chunks = splitBookIntoChunks(text, 150, 250);
+        if (!chunks.length) {
+          throw new Error('Không đọc thấy nội dung văn bản trong file này.');
+        }
+
+        const bookId = makeBookId(file.name);
+        let startIndex = 0;
+
+        // Ưu tiên kiểm tra tiến trình đã lưu trên Google Sheets trước, rồi đến máy
+        const existingLocal = await idbGet('books', bookId);
+        const remoteMatch = state.remoteBooks.find(b => b.book_id === bookId);
+
+        if (remoteMatch && remoteMatch.doan_hien_tai >= 1 && remoteMatch.doan_hien_tai <= chunks.length) {
+          startIndex = remoteMatch.doan_hien_tai - 1;
+        } else if (existingLocal && typeof existingLocal.currentIndex === 'number' && existingLocal.currentIndex < chunks.length) {
+          startIndex = existingLocal.currentIndex;
+        }
+
+        state.activeBook = {
+          book_id: bookId,
+          ten_sach: file.name,
+          chunks: chunks,
+          currentIndex: startIndex
+        };
+
+        await idbPut('books', state.activeBook);
+        localStorage.setItem(LS_KEYS.ACTIVE_BOOK_ID, bookId);
+        renderBookControls();
+
+        if (startIndex > 0) {
+          showToast(`Đã nạp ${file.name} (${chunks.length} đoạn) — Khôi phục đúng Đoạn ${startIndex + 1}!`, 3400);
+        } else {
+          showToast(`Đã nạp ${file.name}: chia thành ${chunks.length} đoạn (150–250 chữ).`, 3200);
+        }
+
+        // Tự động mở đoạn hiện tại (nếu có cache thì hiện ngay, nếu chưa thì gọi Gemini dịch luôn)
+        await goToBookChunk(startIndex, true);
+      } catch (err) {
+        showToast(err.message, 4000);
+      } finally {
+        prog.style.display = 'none';
+      }
+    }
+
+    async function goToBookChunk(targetIdx, autoAnalyze = true, forceReanalyze = false) {
+      const book = state.activeBook;
+      if (!book || !book.chunks.length) return;
+
+      const clamped = Math.max(0, Math.min(book.chunks.length - 1, Number(targetIdx) || 0));
+      book.currentIndex = clamped;
+      renderBookControls();
+
+      // Lưu tiến trình lên máy & Sheets song song
+      saveBookProgressEverywhere();
+
+      const key = chunkCacheKey(book.book_id, clamped, state.modernize);
+      if (!forceReanalyze) {
+        const cached = await idbGet('chunkCache', key);
+        if (cached && cached.data) {
+          setCurrentAnalysis(cached.data);
+          scrollToReaderTop();
+          showToast(`Đoạn ${clamped + 1}/${book.chunks.length} (mở tức thì từ bộ nhớ máy)`, 1800);
+          return;
+        }
+      }
+
+      if (!autoAnalyze) return;
+
+      const prog = document.getElementById('bookProgressMsg');
+      state.bookBusy = true;
+      renderBookControls();
+      prog.style.display = 'block';
+      prog.textContent = state.modernize
+        ? `Đang chuyển Đoạn ${clamped + 1}/${book.chunks.length} sang bạch thoại hiện đại & gắn Pinyin...`
+        : `Đang dịch và gắn Pinyin Đoạn ${clamped + 1}/${book.chunks.length}...`;
+
+      try {
+        const chunkText = book.chunks[clamped];
+        const prevContext = getPrevContext(book.chunks, clamped);
+        const res = await apiCall('analyze', {
+          text: chunkText,
+          modernize: state.modernize,
+          prevContext: prevContext
+        });
+        const merged = mergeAnalyses([res.data], chunkText);
+        merged.bookMeta = { book_id: book.book_id, chunkIndex: clamped, modernize: state.modernize };
+
+        await idbPut('chunkCache', { key, data: merged, savedAt: Date.now() });
+        setCurrentAnalysis(merged);
+        scrollToReaderTop();
+        showToast(`Đã tải xong Đoạn ${clamped + 1}/${book.chunks.length}!`, 1800);
+      } catch (err) {
+        showToast(err.message, 4200);
+      } finally {
+        state.bookBusy = false;
+        prog.style.display = 'none';
+        renderBookControls();
+      }
+    }
+
+    function scrollToReaderTop() {
+      const el = document.getElementById('analysisSection');
+      if (el && el.style.display !== 'none') {
+        const y = el.getBoundingClientRect().top + window.scrollY - 70;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      }
+    }
+
+    document.getElementById('btnPickBook').addEventListener('click', () => {
+      document.getElementById('bookFileInput').click();
+    });
+
+    document.getElementById('bookFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) loadBookFromFile(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('chkModernize').addEventListener('change', (e) => {
+      state.modernize = e.target.checked;
+      localStorage.setItem(LS_KEYS.MODERNIZE, String(state.modernize));
+      showToast(state.modernize
+        ? 'Đã bật: Chuyển văn cổ sang bạch thoại hiện đại.'
+        : 'Đã tắt: Giữ nguyên văn bản trong file .txt.');
+    });
+
+    document.getElementById('btnPrevChunk').addEventListener('click', () => {
+      if (state.activeBook) goToBookChunk(state.activeBook.currentIndex - 1, true);
+    });
+    document.getElementById('btnNextChunk').addEventListener('click', () => {
+      if (state.activeBook) goToBookChunk(state.activeBook.currentIndex + 1, true);
+    });
+    document.getElementById('btnPrevChunkBottom').addEventListener('click', () => {
+      if (state.activeBook) goToBookChunk(state.activeBook.currentIndex - 1, true);
+    });
+    document.getElementById('btnNextChunkBottom').addEventListener('click', () => {
+      if (state.activeBook) goToBookChunk(state.activeBook.currentIndex + 1, true);
+    });
+    document.getElementById('btnAnalyzeChunk').addEventListener('click', () => {
+      if (state.activeBook) goToBookChunk(state.activeBook.currentIndex, true, false);
+    });
+    document.getElementById('btnReanalyzeChunk').addEventListener('click', () => {
+      if (state.activeBook) goToBookChunk(state.activeBook.currentIndex, true, true);
+    });
+    document.getElementById('btnJumpChunk').addEventListener('click', () => {
+      if (!state.activeBook) return;
+      const val = parseInt(document.getElementById('inputJumpChunk').value, 10);
+      if (isNaN(val) || val < 1 || val > state.activeBook.chunks.length) {
+        showToast(`Hãy nhập số đoạn từ 1 đến ${state.activeBook.chunks.length}.`);
+        return;
+      }
+      document.getElementById('inputJumpChunk').value = '';
+      goToBookChunk(val - 1, true);
+    });
+
+    // =========================================================
+    // TÁCH ĐOẠN VĂN DÀI & PHÂN TÍCH BẰNG GEMINI (CHẾ ĐỘ DÁN LẺ)
     // =========================================================
     function splitIntoChunks(text, maxLen = 550) {
       const paragraphs = text.split(/\n+/).map(p => p.trim()).filter(Boolean);
@@ -1139,7 +1783,7 @@
           prog.textContent = chunks.length > 1
             ? `Đang phân tích đoạn ${i + 1}/${chunks.length} bằng Gemini...`
             : 'Đang dịch, gắn Pinyin và tách từ bằng Gemini...';
-          const res = await apiCall('analyze', { text: chunks[i] });
+          const res = await apiCall('analyze', { text: chunks[i], modernize: false });
           results.push(res.data);
         }
         const merged = mergeAnalyses(results, text);
@@ -1157,7 +1801,7 @@
       document.getElementById('inputChinese').value = '';
     });
 
-    // Chế độ thủ công dự phòng (đã kèm pinyin cho từng câu)
+    // Chế độ thủ công dự phòng
     document.getElementById('btnCopyManualPrompt').addEventListener('click', async () => {
       const text = document.getElementById('inputChinese').value.trim();
       if (!text) {
@@ -1279,6 +1923,7 @@
       localStorage.setItem(LS_KEYS.CURRENT, JSON.stringify(analysis));
       rebuildWordMaps();
       renderAnalysis();
+      renderBookControls();
     }
 
     function renderAnalysis() {
@@ -1292,11 +1937,15 @@
 
       const showPinyin = document.getElementById('chkPinyin').checked;
       const showVi = document.getElementById('chkBilingual').checked;
+      const showOrig = document.getElementById('chkShowOrig').checked;
       const sentences = Array.isArray(data.sentences) && data.sentences.length
         ? data.sentences
         : [{ zh: data.rawText || '', pinyin: '', vi: data.translation || '' }];
 
-      // 1. Render bài đọc chạm từ + dòng Pinyin từng câu
+      const hasOrig = sentences.some(s => s.orig && s.orig.trim() && s.orig.trim() !== (s.zh || '').trim());
+      document.getElementById('wrapShowOrig').style.display = hasOrig ? 'flex' : 'none';
+
+      // 1. Render bài đọc chạm từ + dòng Pinyin + nguyên tác (nếu bật)
       const readerHtml = sentences.map((s, idx) => {
         const tokens = tokenizeSentence(s.zh);
         const tokensHtml = tokens.map(tk => {
@@ -1312,6 +1961,7 @@
           <div class="sentence-block">
             <div class="zh-line">${tokensHtml}</div>
             ${showPinyin && s.pinyin ? `<div class="pinyin-line">${escapeHtml(s.pinyin)}</div>` : ''}
+            ${showOrig && s.orig && s.orig !== s.zh ? `<div class="orig-line"><b>Nguyên tác:</b> ${escapeHtml(s.orig)}</div>` : ''}
             ${showVi && s.vi ? `<div class="vi-line">${escapeHtml(s.vi)}</div>` : ''}
             <div class="sent-actions">
               <button class="icon-btn" data-speak-sidx="${idx}">🔊 Nghe câu</button>
@@ -1373,6 +2023,11 @@
       renderAnalysis();
     });
     document.getElementById('chkBilingual').addEventListener('change', renderAnalysis);
+    document.getElementById('chkShowOrig').addEventListener('change', (e) => {
+      state.showOrig = e.target.checked;
+      localStorage.setItem(LS_KEYS.SHOW_ORIG, String(state.showOrig));
+      renderAnalysis();
+    });
 
     // Event delegation trong khu vực bài đọc
     document.getElementById('readerContent').addEventListener('click', (e) => {
@@ -1901,6 +2556,16 @@
       showToast(`Đã tìm thấy ${getChineseVoices().length} giọng tiếng Trung trên máy.`);
     });
 
+    async function syncBooksFromSheets() {
+      try {
+        const res = await apiCall('getBooks');
+        state.remoteBooks = res.data || [];
+        renderBookControls();
+      } catch {
+        // Bỏ qua nếu chưa có dữ liệu sách trên Sheets
+      }
+    }
+
     async function syncVocabFromSheets(silent = true) {
       try {
         const res = await apiCall('getVocab');
@@ -1912,6 +2577,7 @@
         renderAnalysis();
         updateConnectionUI('ok', `Đã kết nối (${state.vocab.length} từ)`);
         if (!silent) showToast(`Đã đồng bộ ${state.vocab.length} từ từ Google Sheets.`);
+        syncBooksFromSheets();
       } catch (err) {
         updateConnectionUI('err', 'Lỗi kết nối');
         if (!silent) showToast(err.message, 3800);
@@ -1952,10 +2618,12 @@
     // =========================================================
     // KHỞI ĐỘNG ỨNG DỤNG
     // =========================================================
-    (function init() {
+    (async function init() {
       document.getElementById('cfgUrl').value = state.url;
       document.getElementById('cfgPin').value = state.pin;
       document.getElementById('chkPinyin').checked = state.showPinyin;
+      document.getElementById('chkShowOrig').checked = state.showOrig;
+      document.getElementById('chkModernize').checked = state.modernize;
       document.getElementById('cfgRate').value = String(state.rate);
       document.getElementById('rateValue').textContent = state.rate.toFixed(2) + 'x';
 
@@ -1963,12 +2631,25 @@
       setTimeout(populateVoiceSelect, 350);
       setTimeout(populateVoiceSelect, 1200);
 
+      // Khôi phục cuốn truyện đang đọc dở trong IndexedDB (nếu có)
+      const activeBookId = localStorage.getItem(LS_KEYS.ACTIVE_BOOK_ID);
+      if (activeBookId) {
+        const savedBook = await idbGet('books', activeBookId);
+        if (savedBook && Array.isArray(savedBook.chunks) && savedBook.chunks.length) {
+          state.activeBook = savedBook;
+        }
+      }
+
+      switchReadMode(state.readMode);
       rebuildWordMaps();
       updateDueBadge();
+
       if (state.currentAnalysis) {
         document.getElementById('inputChinese').value = state.currentAnalysis.rawText || '';
         renderAnalysis();
+        renderBookControls();
       }
+
       if (state.url && state.pin) {
         updateConnectionUI('ok', 'Đang đồng bộ...');
         syncVocabFromSheets(true);
